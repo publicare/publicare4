@@ -37,7 +37,17 @@ Estável na raiz do site; pré-release (tag com hífen) em `/beta/`; cada releas
 
 ## Capturas de tela automáticas
 
-`php manual/capturas.php` monta os pedidos de captura (v2) das telas citadas. A esteira da prévia (`previa/gerar-pacote.php`, com contas fictícias) as executa e entrega uma pasta de `<id>.png`, que entra na geração por `--capturas=`. **Premissa registrada:** o contrato do pedido v2 mora na esteira, fora deste repositório; o formato está isolado em `Pbl\Manual\PedidoV2::montar` e deve ser ajustado ali se divergir. Capturas só de contas fictícias da prévia, nunca de instalação real.
+`docs/usuario/capturas.json` lista as telas do painel que o manual mostra. O script `manual/capturas-executar.mjs` (Node 20+, `puppeteer-core` e um Chromium) abre uma instalação de **demonstração**, entra com as contas fictícias (admin, editor e autor, com a senha de demonstração do PBL4) e grava uma `<id>.png` por tela, na área visível (1280 px de largura). Não há PNG no repositório (ADR 0043): as imagens são geradas a cada release e entram no manual por `bin/pbl manual-gerar --capturas=<pasta>`.
+
+Passo a passo (qualquer máquina com Docker, por exemplo):
+
+1. `php previa/gerar-pacote.php` monta a instalação de demonstração (`gerado/pbl4.tar.gz`, com contas fictícias e conteúdo de exemplo). Extraia e sirva com `php -S`, com o nome de host `previa` (porta 8080).
+2. `node manual/capturas-executar.mjs --base=http://previa:8080 --saida=<pasta>`. O script recusa endereços que não sejam `previa`, `localhost` ou `127.0.0.1`: nunca aponte para um site real.
+3. `bin/pbl manual-gerar --site=<manual> --como=<conta de serviço> --capturas=<pasta> --edicao=estavel --confirmar` e depois `bin/pbl publicar`.
+
+Se uma tela falhar, o script lista quais e sai com erro; a captura que faltar vira quadro de texto no manual (o compilador avisa).
+
+`php manual/capturas.php` continua montando os pedidos no formato da esteira da prévia (VSF), para quem usa essa esteira em vez do script acima.
 
 ## Passo da release (para o operador instalar)
 
