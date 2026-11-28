@@ -134,7 +134,7 @@ $tentar(static function () use ($servicos): void {
 // E-mail por SMTP no servidor da própria máquina, sem TLS e sem login (ADR 0039): a tela 'E-mail do site' mostra a opção "Nenhuma"
 // e o botão de teste, e a tela de convidar mostra o formulário. Nada é enviado na prévia (não há servidor SMTP no contêiner).
 $tentar(static function () use ($servicos): void {
-    $servicos->configDeEmail()->salvar(new Pbl\Email\ConfigDeEmail(Pbl\Email\Transporte::SMTP, '127.0.0.1', 25, Pbl\Email\ConfigDeEmail::SEGURANCA_NENHUMA, remetente: Pbl\Demo\ConteudoPublicare::REMETENTE));
+    $servicos->configDeEmail()->salvar(new Pbl\Email\ConfigDeEmail(Pbl\Email\Transporte::SMTP, '127.0.0.1', 25, Pbl\Email\ConfigDeEmail::SEGURANCA_NENHUMA, remetente: 'site@exemplo.invalid'));
 });
 $tentar(static function () use ($servicos): void {
     $servicos->convites()->convidar('diego.convidado', 'Diego Almeida (convite pendente)', 'diego@exemplo.invalid', false, 'admin', false);

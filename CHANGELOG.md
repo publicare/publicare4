@@ -6,6 +6,11 @@ Enquanto a versão for `0.x`, o projeto ainda não promete estabilidade: mudanç
 
 ## [Não lançado]
 
+
+### Adicionado
+- **Capturas de tela do manual:** novo `manual/capturas-executar.mjs` tira as telas do painel numa instalação de demonstração (contas fictícias) e o manual passa a mostrar imagens reais no lugar dos quadros de texto. Passo a passo em `docs/tecnica/manual.md`. A prévia de demonstração deixa de avisar por causa do remetente de e-mail.
+
+
 ## [0.1.0-rc.17] - 2026-11-28
 
 > **Em resumo:** um domínio pode abrir direto um conteúdo (ex.: `faq.exemplo.org` abrindo `faq`), e o manual passa a usar a mesma paleta azul-marinho do site. Traz a migração 30 do banco.
