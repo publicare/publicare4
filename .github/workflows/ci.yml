@@ -19,7 +19,7 @@ jobs:
   qa:
     name: Testes e análise estática (PHP ${{ matrix.php }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     # Bancos descartáveis para o teste de contrato de dialeto (ADR 0028 §9, D2). Credenciais de teste, só neste contêiner
     # efêmero: não são segredo. A suíte principal continua em SQLite nesta etapa.
     services:

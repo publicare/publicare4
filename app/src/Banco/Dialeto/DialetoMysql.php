@@ -18,15 +18,17 @@ final class DialetoMysql extends DialetoBase
         return 'mysql';
     }
 
+    /** Segundos para desistir de conectar. */
+    public const ESPERA_DE_CONEXAO = 5;
+
     public function opcoesDeConexao(ConfigBanco $config): array
     {
         $opcoes = [
             'driver' => 'pdo_mysql', 'host' => $config->host, 'port' => $config->porta, 'dbname' => $config->nome,
             'user' => $config->usuario, 'password' => $config->segredo(), 'charset' => 'utf8mb4',
         ];
-        if ($config->tls !== 'desligado') {
-            $opcoes['driverOptions'] = $this->opcoesDeTls($config->tls);
-        }
+        // Servidor que não responde (porta filtrada, host errado) não pode segurar o pedido por um minuto: desiste em 5 segundos.
+        $opcoes['driverOptions'] = [\PDO::ATTR_TIMEOUT => self::ESPERA_DE_CONEXAO] + ($config->tls !== 'desligado' ? $this->opcoesDeTls($config->tls) : []);
 
         return $opcoes;
     }
