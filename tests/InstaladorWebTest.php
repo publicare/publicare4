@@ -353,6 +353,45 @@ final class InstaladorWebTest extends TestCase
         self::assertFalse((new Instalador($this->caminhos))->instalado());
     }
 
+    public function testEnderecoDeMetadadosDaNuvemEhRecusadoSemTentarConectar(): void
+    {
+        $this->darPosse();
+        $r = $this->req('POST', '/_pbl/instalar', $this->formulario([
+            'banco_tipo' => 'mysql', 'banco_host' => '169.254.169.254', 'banco_porta' => '3306', 'banco_nome' => 'x', 'banco_usuario' => 'u', 'banco_senha' => 'segredo-do-banco-123',
+        ]), ['HTTP_ORIGIN' => 'https://novo.exemplo.org']);
+
+        self::assertSame(422, $r->getStatusCode());
+        $html = (string) $r->getContent();
+        self::assertStringContainsString('data-passo-inicial="5"', $html);
+        self::assertStringContainsString('metadados', $html);
+        self::assertStringNotContainsString('segredo-do-banco-123', $html);
+        self::assertFileDoesNotExist($this->caminhos->config() . '/banco.json');
+    }
+
+    public function testRedePrivadaPedeConfirmacaoEComConfirmacaoSegueParaOTeste(): void
+    {
+        $this->darPosse();
+        $base = ['banco_tipo' => 'mysql', 'banco_host' => '10.255.255.1', 'banco_porta' => '1', 'banco_nome' => 'x', 'banco_usuario' => 'u', 'banco_senha' => 'abc'];
+        $sem = (string) $this->req('POST', '/_pbl/instalar', $this->formulario($base), ['HTTP_ORIGIN' => 'https://novo.exemplo.org'])->getContent();
+        self::assertStringContainsString('rede privada', $sem);
+        self::assertStringContainsString('confirme', $sem);
+
+        $com = (string) $this->req('POST', '/_pbl/instalar', $this->formulario($base + ['banco_rede_privada' => '1']), ['HTTP_ORIGIN' => 'https://novo.exemplo.org'])->getContent();
+        self::assertStringNotContainsString('Se é isso mesmo, confirme', $com, 'com a confirmação o teste de conexão acontece (e falha por outro motivo)');
+        self::assertStringContainsString('checked', $com, 'a confirmação continua marcada ao voltar ao passo');
+    }
+
+    public function testMuitosTestesDeConexaoSeguidosSaoLimitados(): void
+    {
+        $this->darPosse();
+        $campos = ['banco_tipo' => 'mysql', 'banco_host' => '169.254.169.254', 'banco_porta' => '3306', 'banco_nome' => 'x', 'banco_usuario' => 'u', 'banco_senha' => 'abc'];
+        $ultimo = '';
+        for ($i = 0; $i < \Pbl\Instalacao\LimiteDeTestesDeBanco::MAXIMO + 1; ++$i) {
+            $ultimo = (string) $this->req('POST', '/_pbl/instalar', $this->formulario($campos), ['HTTP_ORIGIN' => 'https://novo.exemplo.org'])->getContent();
+        }
+        self::assertStringContainsString('Muitos testes de conexão', $ultimo);
+    }
+
     #[\PHPUnit\Framework\Attributes\Group('contrato-dialeto')]
     public function testInstalaEmBancoDeServidorEGravaABancoJson(): void
     {
@@ -366,7 +405,7 @@ final class InstaladorWebTest extends TestCase
         try {
             $r = $this->req('POST', '/_pbl/instalar', $this->formulario([
                 'banco_tipo' => $config->driver, 'banco_host' => $config->host, 'banco_porta' => (string) $config->porta, 'banco_nome' => $config->nome,
-                'banco_usuario' => $config->usuario, 'banco_senha' => $config->segredo(),
+                'banco_usuario' => $config->usuario, 'banco_senha' => $config->segredo(), 'banco_rede_privada' => '1',
             ]), ['HTTP_ORIGIN' => 'https://novo.exemplo.org']);
 
             self::assertSame(200, $r->getStatusCode(), (string) $r->getContent());

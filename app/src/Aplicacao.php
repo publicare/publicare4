@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Pbl;
 
+use Doctrine\DBAL\Exception\ConnectionException;
+use Doctrine\DBAL\Exception\ConnectionLost;
 use Pbl\Acesso\Rede;
 use Pbl\Admin\Painel;
 use Pbl\Arquivos\ArquivoController;
 use Pbl\Atualizacao\Manutencao;
+use Pbl\Banco\ErroDeConexao;
 use Pbl\Conteudo\Dominio;
 use Pbl\Formularios\EnvioDeFormulario;
 use Pbl\Http\CabecalhosDeSeguranca;
@@ -40,7 +43,12 @@ final class Aplicacao
     /** Resolve o pedido e acrescenta os cabeçalhos de segurança do site público (S-02), sem sobrescrever os que a resposta já traz. */
     public function tratar(Request $requisicao): Response
     {
-        $resposta = $this->resolver($requisicao);
+        try {
+            $resposta = $this->resolver($requisicao);
+        } catch (ErroDeConexao | ConnectionException | ConnectionLost) {
+            // Banco de servidor fora do ar no meio do pedido: página curta com Retry-After, não um erro 500 com rastro.
+            $resposta = $this->bancoIndisponivel();
+        }
         $rede = new Rede($this->caminhos);
 
         return CabecalhosDeSeguranca::dosCaminhos($this->caminhos)->aplicar($resposta, $rede->seguro($requisicao));
@@ -64,7 +72,10 @@ final class Aplicacao
         }
         try {
             $servicos = $this->servicos ?? Servicos::doBancoInstalado($this->caminhos);
-        } catch (\RuntimeException) {
+        } catch (\RuntimeException $e) {
+            if ($e instanceof ErroDeConexao && (new Instalador($this->caminhos))->instalado()) {
+                return $this->bancoIndisponivel();
+            }
             if (!(new Instalador($this->caminhos))->instalado()) {
                 return PaginaNaoInstalado::resposta();
             }
@@ -238,6 +249,20 @@ final class Aplicacao
         }
 
         return $base . '?' . $consulta . $ancora;
+    }
+
+    /** O banco de servidor não responde: 503 com Retry-After, sem detalhe técnico (o motivo fica no log do servidor, não na página). */
+    private function bancoIndisponivel(): Response
+    {
+        $r = new Response(
+            '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Site fora do ar</title></head>'
+            . '<body style="font-family:system-ui,sans-serif;max-width:32rem;margin:20vh auto;padding:0 1rem;text-align:center"><h1>Site fora do ar por um momento</h1><p>Não deu para falar com o banco de dados. Tente de novo em instantes.</p></body></html>',
+            Response::HTTP_SERVICE_UNAVAILABLE,
+            ['Content-Type' => 'text/html; charset=utf-8', 'Cache-Control' => 'no-store'],
+        );
+        $r->headers->set('Retry-After', '30');
+
+        return $r;
     }
 
     private function texto(string $mensagem, int $status): Response

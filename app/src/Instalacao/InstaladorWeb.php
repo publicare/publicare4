@@ -82,6 +82,7 @@ final class InstaladorWeb
             'banco_porta' => mb_substr(trim((string) $requisicao->request->get('banco_porta', '')), 0, 5),
             'banco_nome' => mb_substr(trim((string) $requisicao->request->get('banco_nome', '')), 0, 64),
             'banco_usuario' => mb_substr(trim((string) $requisicao->request->get('banco_usuario', '')), 0, 64),
+            'banco_rede_privada' => $requisicao->request->get('banco_rede_privada') === '1' ? '1' : '0',
         ];
         $bancoSenha = mb_substr((string) $requisicao->request->get('banco_senha', ''), 0, 1024);
         $marcados = $requisicao->request->all('modelos');
@@ -206,7 +207,11 @@ final class InstaladorWeb
      */
     private function prepararBanco(array $c, string $senha): ?string
     {
-        return PreparoDeBanco::preparar($this->caminhos, $c['banco_tipo'], $c['banco_host'], $c['banco_porta'], $c['banco_nome'], $c['banco_usuario'], $senha);
+        if ($c['banco_tipo'] !== 'sqlite' && !(new LimiteDeTestesDeBanco($this->caminhos))->registrar()) {
+            return 'Muitos testes de conexão em pouco tempo. Espere alguns minutos e tente de novo.';
+        }
+
+        return PreparoDeBanco::preparar($this->caminhos, $c['banco_tipo'], $c['banco_host'], $c['banco_porta'], $c['banco_nome'], $c['banco_usuario'], $senha, null, 'desligado', $c['banco_rede_privada'] === '1');
     }
 
     /** @param array<string, string> $v */
@@ -227,6 +232,7 @@ final class InstaladorWeb
             . $campo('i-banco-porta', 'banco_porta', 'Porta', $v['banco_porta'] ?? '', ['maxlength' => 5, 'ajuda' => 'Deixe em branco para usar a padrão (3306 no MySQL, 5432 no PostgreSQL).'])
             . $campo('i-banco-nome', 'banco_nome', 'Nome do banco', $v['banco_nome'] ?? '', ['maxlength' => 64, 'ajuda' => 'O banco precisa existir e estar vazio.'])
             . $campo('i-banco-usuario', 'banco_usuario', 'Usuário do banco', $v['banco_usuario'] ?? '', ['maxlength' => 64, 'autocomplete' => 'off'])
+            . '<div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="i-banco-rede" name="banco_rede_privada" value="1"' . (($v['banco_rede_privada'] ?? '0') === '1' ? ' checked' : '') . '><label class="form-check-label" for="i-banco-rede">O servidor do banco está na minha rede interna (preciso confirmar se o endereço for privado)</label></div>'
             . $campo('i-banco-senha', 'banco_senha', 'Senha do banco', '', ['tipo' => 'password', 'autocomplete' => 'new-password', 'ajuda' => 'Fica guardada só no servidor, em dados/config/, com acesso restrito ao dono.'])
             . '</div>';
     }

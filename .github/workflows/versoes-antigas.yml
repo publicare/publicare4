@@ -1,0 +1,65 @@
+name: Bancos em versões mínimas
+
+# Roda toda semana (e sob demanda) a suíte inteira nas versões MÍNIMAS dos bancos que o Publicare promete (ADR 0028, D2): MySQL 8.0,
+# MariaDB 11.4 e PostgreSQL 14. O CI de cada PR testa as versões mais novas (8.4, 10.11 e 16); aqui se pega o que só quebra nas antigas.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: versoes-antigas
+  cancel-in-progress: false
+
+jobs:
+  suite-banco-minimas:
+    # A suíte inteira nos bancos de servidor (ADR 0028 §9). O banco sobe por `docker run` (e não como `services`) para aceitar
+    # `--max-connections` alto: os testes seguram muitas conexões abertas até o fim da execução. Dados em tmpfs e sem fsync: é descartável.
+    name: Suíte completa (${{ matrix.banco }} ${{ matrix.versao }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { banco: mysql, versao: '8.0' }
+          - { banco: mariadb, versao: '11.4' }
+          - { banco: pgsql, versao: '14' }
+    env:
+      PBL_BANCO_NOME: pbl_ci
+      PBL_BANCO_USUARIO: pbl_ci
+      PBL_BANCO_SENHA: ci-descartavel
+      PBL_BANCO_HOST: 127.0.0.1
+    steps:
+      - uses: actions/checkout@v7
+      - name: Subir o banco (${{ matrix.banco }})
+        run: |
+          case "${{ matrix.banco }}" in
+            mysql)
+              echo PBL_BANCO_DRIVER=mysql >> "$GITHUB_ENV"
+              docker run -d --name banco -p 3306:3306 --tmpfs /var/lib/mysql -e MYSQL_ROOT_PASSWORD=ci-root-descartavel -e MYSQL_DATABASE=pbl_ci -e MYSQL_USER=pbl_ci -e MYSQL_PASSWORD=ci-descartavel mysql:${{ matrix.versao }} --max-connections=3000 --skip-log-bin --innodb-flush-log-at-trx-commit=0 --innodb-doublewrite=OFF
+              pronto='mysqladmin ping -uroot -pci-root-descartavel --silent' ;;
+            mariadb)
+              echo PBL_BANCO_DRIVER=mysql >> "$GITHUB_ENV"
+              docker run -d --name banco -p 3306:3306 --tmpfs /var/lib/mysql -e MARIADB_ROOT_PASSWORD=ci-root-descartavel -e MARIADB_DATABASE=pbl_ci -e MARIADB_USER=pbl_ci -e MARIADB_PASSWORD=ci-descartavel mariadb:${{ matrix.versao }} --max-connections=3000 --skip-log-bin --innodb-flush-log-at-trx-commit=0
+              pronto='healthcheck.sh --connect --innodb_initialized' ;;
+            pgsql)
+              echo PBL_BANCO_DRIVER=pgsql >> "$GITHUB_ENV"
+              docker run -d --name banco -p 5432:5432 --tmpfs /var/lib/postgresql/data -e POSTGRES_DB=pbl_ci -e POSTGRES_USER=pbl_ci -e POSTGRES_PASSWORD=ci-descartavel postgres:${{ matrix.versao }} -c fsync=off -c synchronous_commit=off -c full_page_writes=off -c max_connections=2000
+              pronto='pg_isready -U pbl_ci -d pbl_ci' ;;
+          esac
+          for i in $(seq 60); do docker exec banco sh -c "$pronto" >/dev/null 2>&1 && exit 0; sleep 2; done
+          docker logs banco; exit 1
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, pdo_mysql, pdo_pgsql, sodium, gd, zip
+          coverage: none
+          tools: composer:v2
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Testes (PHPUnit) em ${{ matrix.banco }}
+        run: vendor/bin/phpunit
+

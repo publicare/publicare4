@@ -48,6 +48,7 @@ final class PreVoo
         $itens[] = self::versao($c, $config);
         if ($config->driver === 'pgsql') {
             $itens[] = self::codificacaoPostgres($c);
+            $itens[] = self::ordenacaoPostgres($c);
         } else {
             $itens[] = self::codificacaoMysql($c);
         }
@@ -138,6 +139,26 @@ final class PreVoo
         $ok = strtoupper($enc) === 'UTF8';
 
         return self::item('Codificação', $ok, true, $ok ? 'O banco é UTF8.' : "O banco usa {$enc}: crie-o em UTF8 (acentos não se guardam de forma confiável nele).");
+    }
+
+    /**
+     * O PostgreSQL ordena texto pela colação do banco; o SQLite, pela comparação binária. Com a colação "C" a ordem é a mesma nos dois
+     * (ADR 0028, D6). Outra colação não impede nada: só ordena acentos e maiúsculas de um jeito um pouco diferente.
+     *
+     * @return array{item: string, ok: bool, obrigatorio: bool, detalhe: string}
+     */
+    private static function ordenacaoPostgres(Connection $c): array
+    {
+        try {
+            $col = (string) $c->fetchOne('SHOW lc_collate');
+        } catch (\Throwable) {
+            return self::item('Ordenação', true, false, 'Não deu para ler a ordenação do banco.');
+        }
+        $binaria = in_array($col, ['C', 'POSIX', 'C.UTF-8', 'C.utf8'], true);
+
+        return self::item('Ordenação', $binaria, false, $binaria
+            ? "O banco ordena em binário ({$col}), como o SQLite."
+            : "O banco ordena com {$col}: listas por título saem numa ordem um pouco diferente da do SQLite. Para a ordem binária, crie o banco com LC_COLLATE 'C'.");
     }
 
     /**

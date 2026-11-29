@@ -8,6 +8,7 @@ Enquanto a versão for `0.x`, o projeto ainda não promete estabilidade: mudanç
 
 
 ### Adicionado
+- **Multibanco, endurecimento:** (1) o teste de conexão do instalador recusa endereços de metadados da nuvem, link-local e reservados, pede confirmação para rede privada (assistente e `--banco-aceitar-rede-privada`) e limita as tentativas no assistente web (8 por 10 minutos); (2) com o banco de servidor fora do ar, o site responde 503 com `Retry-After` e uma página curta, em vez de erro 500, e a consulta extra de "está instalado?" some quando a trava de instalação existe; (3) novo workflow semanal roda a suíte inteira nas versões mínimas (MySQL 8.0, MariaDB 11.4, PostgreSQL 14); (4) o pré-voo avisa quando o PostgreSQL não ordena em binário, o passo de TLS do CI passa a ser obrigatório e o ADR 0028 passa a "Aceito".
 - **Multibanco, fechamento:** tela **Banco de dados** no painel (Sistema), só leitura e só administrador: qual banco o site usa, onde ele está, a versão do esquema e o pré-voo (extensão, conexão, versão do servidor, codificação e privilégios; o botão "Verificar agora" cria e apaga uma tabela de teste). `bin/pbl instalar` ganha `--banco`, `--banco-host`, `--banco-porta`, `--banco-nome`, `--banco-usuario`, `--banco-senha-env`, `--banco-schema` e `--banco-tls`, com o mesmo pré-voo do assistente web. Guia novo no manual (Banco de dados) e guia técnico (`docs/tecnica/banco.md`).
 
 
