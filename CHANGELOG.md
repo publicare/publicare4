@@ -8,6 +8,7 @@ Enquanto a versão for `0.x`, o projeto ainda não promete estabilidade: mudanç
 
 
 ### Alterado
+- **Texto do manual revisado:** frases mais curtas e diretas nas perguntas frequentes, em Atualizar, em Modelos e demonstração e em Instalar (sem cadeias de ponto e vírgula, sem "basta" e "permite"). Corrigido o que estava desatualizado: o logotipo da pele `publicare` é azul-marinho (não laranja), a pele agora tem o `tema.js` do botão de tema, e a cópia de segurança vale para qualquer banco. Duas ajudas de campo do painel (e-mail e feed) ficaram mais curtas.
 - **Lista de conteúdo em tabela no desktop:** a partir de 1024 px a lista (Conteúdo, Lixeira, Vencidos e filhos de uma página) ganha cabeçalho e colunas alinhadas: Título, Tipo, Situação, Atualizado e Ações. No celular continua em cartões. A quantidade de filhos e os extras ficam sob o título.
 
 

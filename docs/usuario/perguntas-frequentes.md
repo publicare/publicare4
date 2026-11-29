@@ -14,7 +14,7 @@ Sim. O Publicare é software livre, com licença Apache-2.0 (o Publicare 3 é MI
 
 ## Preciso saber programar?
 
-O objetivo do projeto é que **não**: criar páginas, tipos de conteúdo, menus e formulários será por tela, sem código. As telas do painel cobrem o dia a dia (veja os [primeiros passos](primeiros-passos.md)); mexer na aparência (as peles) ainda pede um pouco de conhecimento técnico, e um desenvolvedor ajuda nessa parte.
+O objetivo do projeto é que **não**: criar páginas, tipos de conteúdo, menus e formulários será por tela, sem código. As telas do painel cobrem o dia a dia (veja os [primeiros passos](primeiros-passos.md)). Mexer na aparência, as peles, ainda pede conhecimento técnico: peça ajuda a um desenvolvedor.
 
 ## Como instalo?
 
@@ -39,27 +39,27 @@ A regra do projeto é que **não**. Já funciona assim: quando você muda o ende
 
 ## Quem pode editar o quê?
 
-Cada pessoa recebe um **papel numa seção** do site: leitor (só vê), autor (cria e edita o que ele mesmo criou) ou editor (edita tudo, publica e apaga). O papel vale também para tudo dentro da seção, e se a pessoa tiver papéis diferentes em níveis diferentes, vale o mais forte. Só o administrador geral cuida de contas, domínios e aparência. As senhas são guardadas de forma que nem a equipe consegue lê-las. Hoje as contas e os papéis se criam por linha de comando. Na administração pelo navegador, cada pessoa só vê as seções que recebeu, e o sistema confere o papel a cada pedido (não basta esconder o botão).
+Cada pessoa recebe um **papel numa seção** do site: leitor (só vê), autor (cria e edita o que ele mesmo criou) ou editor (edita tudo, publica e apaga). O papel vale também para tudo dentro da seção, e se a pessoa tiver papéis diferentes em níveis diferentes, vale o mais forte. Só o administrador geral cuida de contas, domínios e aparência. As senhas são guardadas de forma que nem a equipe consegue lê-las. Hoje as contas e os papéis se criam por linha de comando. No painel, cada pessoa só vê as seções que recebeu. O servidor confere o papel em cada pedido; esconder o botão não basta.
 
 ## Como o login é protegido?
 
-A senha é guardada de um jeito que nem a equipe consegue ler; cada login cria uma sessão nova, que vence sozinha por inatividade ou depois de 12 horas; depois de algumas senhas erradas o login espera um tempo (que cresce a cada erro, até 15 minutos) antes de aceitar nova tentativa, mesmo trocando de navegador; e os formulários são protegidos contra pedidos forjados por outros sites. A mensagem de erro é a mesma tanto para login que não existe quanto para senha errada, para não revelar quem tem conta. Ative sempre o HTTPS no site.
+A senha é guardada de um jeito que nem a equipe consegue ler. Cada login abre uma sessão nova, que vence após 12 horas ou por inatividade. Depois de algumas senhas erradas, o login espera antes de aceitar outra tentativa (até 15 minutos, mesmo trocando de navegador). Os formulários são protegidos contra pedidos forjados por outros sites. A mensagem de erro é a mesma para login inexistente e para senha errada, para não revelar quem tem conta. Ative sempre o HTTPS no site.
 
 ## Perdi a senha do administrador (ou o login ficou travado). E agora?
 
-Quem cuida do servidor resolve pela linha de comando, na pasta do PBL4: `bin/pbl conta-senha SEU_LOGIN --gerar` cria uma senha nova e a mostra uma única vez (anote em lugar seguro e troque depois, se quiser). Se só ficou travado por tentativas erradas, `bin/pbl conta-destravar SEU_LOGIN` libera sem mudar a senha. Não existe recuperação por e-mail nem pelo navegador.
+Quem cuida do servidor resolve pela linha de comando, na pasta do PBL4: `bin/pbl conta-senha SEU_LOGIN --gerar`. Isso cria uma senha nova e a mostra uma única vez. Anote em lugar seguro e troque depois, se quiser. Se só ficou travado por tentativas erradas, `bin/pbl conta-destravar SEU_LOGIN` libera sem mudar a senha. Não existe recuperação por e-mail nem pelo navegador.
 
 ## O que já dá para fazer pela administração?
 
-Entre em `/_pbl/` com seu login. Você vê os sites e as seções que pode acessar e anda pelas páginas (inclusive as que ainda não estão no ar), com a lista de conteúdo em ordem de peso, título ou data e filtros por tipo e estado. Conforme o seu papel, você também:
+Entre em `/_pbl/` com seu login. Você vê os sites e as seções que pode acessar e anda pelas páginas, inclusive as que ainda não estão no ar. A lista de conteúdo ordena por peso, título ou data e filtra por tipo e estado. Conforme o seu papel, você também:
 
 - **cria** conteúdo dentro de uma página (escolhe entre os tipos que ela aceita e preenche os campos); o conteúdo novo começa fora do ar;
 - **edita** todos os campos (título, descrição, endereço, peso e os campos do tipo; os obrigatórios precisam ser preenchidos);
-- **publica ou tira do ar**, com data para entrar e para sair do ar (editor); uma data futura aparece como "agendado", e a página entra no ar quando o servidor rodar `bin/pbl agendados` (de preferência a cada poucos minutos, no cron);
-- **move** um conteúdo (escolhendo o novo lugar andando pela árvore) com tudo que está dentro dele, ou o manda para a **lixeira** (editor); da lixeira dá para tirar de volta;
+- **publica ou tira do ar**, com data para entrar e para sair (editor). Data futura aparece como "agendado"; a página entra no ar quando o servidor roda `bin/pbl agendados`, de preferência a cada poucos minutos, no cron;
+- **move** um conteúdo, com tudo o que está dentro dele, escolhendo o novo lugar na árvore, ou o manda para a **lixeira** (editor). Da lixeira dá para tirar de volta;
 - vê o **histórico** e volta a uma versão antiga (isso cria uma versão nova; nada se perde).
 
-Ao salvar, a página no ar já mostra a mudança. Se outra pessoa salvou o mesmo conteúdo enquanto você mexia, aparece um aviso e nada é sobrescrito sem você decidir. O administrador também cuida dos **tipos de conteúdo** (veja abaixo). O administrador também cuida das **contas** e dos **domínios** (veja abaixo) e edita os **redirecionamentos** e as **peles** de cada site (o texto dos moldes, com a sintaxe conferida antes de salvar, histórico com diferença entre versões e "voltar a esta versão", e rascunho com pré-visualização antes de publicar).
+Ao salvar, a página no ar já mostra a mudança. Se outra pessoa salvou o mesmo conteúdo enquanto você mexia, aparece um aviso e nada é sobrescrito sem você decidir. O administrador também cuida dos **tipos de conteúdo** (veja abaixo). O administrador também cuida das **contas** e dos **domínios** (veja abaixo) e edita os **redirecionamentos** e as **peles** de cada site. Nas peles, ele edita o texto dos moldes com a sintaxe conferida antes de salvar, vê o histórico com a diferença entre versões, volta a uma versão antiga e salva rascunho com pré-visualização.
 
 ## Colei HTML num campo e ele mudou. Por quê?
 
@@ -75,15 +75,15 @@ Se você é administrador, clique em **Tipos de conteúdo** na barra da administ
 
 ## Posso apagar um campo ou mudar o tipo dele?
 
-Se nenhum conteúdo tem valor nesse campo, sim. Se já tem, o Publicare **não deixa apagar nem trocar o tipo**, para nada se perder: você pode **arquivar** o campo (ele sai dos formulários e os valores ficam guardados; dá para voltar atrás) e, se precisar de outro tipo, criar um campo novo. Antes de arquivar, a tela mostra quantos conteúdos têm valor. Um tipo de conteúdo inteiro só pode ser apagado quando nenhum conteúdo o usa.
+Se nenhum conteúdo tem valor nesse campo, sim. Se já tem, o Publicare **não deixa apagar nem trocar o tipo**, para nada se perder. Você pode **arquivar** o campo: ele sai dos formulários, os valores ficam guardados e dá para voltar atrás. Se precisar de outro tipo, crie um campo novo. Antes de arquivar, a tela mostra quantos conteúdos têm valor. Um tipo de conteúdo inteiro só pode ser apagado quando nenhum conteúdo o usa.
 
 ## Posso trocar o domínio do meu site sem perder os links?
 
-Pode. O site pode ter vários domínios: o antigo continua funcionando e leva ao novo (redirecionamento permanente) ou mostra o mesmo conteúdo avisando qual é o oficial. Endereços de sistemas que acabaram também podem ser redirecionados. Quem administra o site faz isso pelo navegador: no painel, ao lado do nome do site, clique em **Domínios**. Dá para adicionar um domínio (como alias, que mostra o mesmo conteúdo, ou como redirecionador, que leva ao principal), escolher qual é o **principal**, trocar um domínio entre alias e redirecionador e remover os que não servem mais. O domínio principal não se remove (escolha outro antes), e o endereço pelo qual você está acessando também não. O DNS e o certificado do domínio novo precisam estar apontados para a hospedagem; isso se faz fora do Publicare. O redirecionamento de endereços antigos que não são páginas é cadastrado em **Redirecionamentos**, no mesmo painel (ou por linha de comando).
+Pode. O site pode ter vários domínios: o antigo continua funcionando e leva ao novo (redirecionamento permanente) ou mostra o mesmo conteúdo avisando qual é o oficial. Endereços de sistemas que acabaram também podem ser redirecionados. Quem administra o site faz isso pelo navegador: no painel, ao lado do nome do site, clique em **Domínios**. Você pode adicionar um domínio como alias (mostra o mesmo conteúdo) ou como redirecionador (leva ao principal), escolher qual é o **principal**, trocar um domínio entre alias e redirecionador e remover os que não servem mais. O domínio principal não se remove (escolha outro antes), e o endereço pelo qual você está acessando também não. O DNS e o certificado do domínio novo precisam estar apontados para a hospedagem; isso se faz fora do Publicare. O redirecionamento de endereços antigos que não são páginas é cadastrado em **Redirecionamentos**, no mesmo painel (ou por linha de comando).
 
 ## Como crio uma conta para alguém da equipe?
 
-Se você é administrador, clique em **Contas** na barra da administração e em **Nova conta**: informe login (não muda depois), nome, e-mail e uma senha de pelo menos 10 caracteres, sem nada óbvio. Abra a conta para dar um **papel numa seção** (leitor, autor ou editor, pelo número da seção), editar nome e e-mail, tornar a pessoa administradora, **redefinir a senha** (ela é desconectada de todas as sessões) ou **desativar** a conta (não consegue mais entrar; nada do que ela fez se perde). Você não pode desativar a própria conta nem tirar a sua marca de administrador, e a última conta de administrador ativa fica sempre protegida.
+Se você é administrador, clique em **Contas** e depois em **Nova conta**. Informe login (não muda depois), nome, e-mail e uma senha de pelo menos 10 caracteres, sem nada óbvio. Abra a conta para: dar um **papel numa seção** (leitor, autor ou editor, pelo número da seção); editar nome e e-mail; tornar a pessoa administradora; **redefinir a senha** (ela sai de todas as sessões); ou **desativar** a conta (a pessoa não entra mais, e nada do que ela fez se perde). Você não pode desativar a própria conta nem tirar a sua marca de administrador, e a última conta de administrador ativa fica sempre protegida.
 
 ## Como atualizo o PBL4 pelo painel?
 
@@ -99,15 +99,15 @@ Sim. Procurar por `presidencia` acha `Presidência`, e `ORGAO` acha `órgão`.
 
 ## Como funciona a busca por várias palavras?
 
-Todas as palavras digitadas precisam aparecer (em qualquer ordem) no título, na descrição ou no texto da página. Basta o começo da palavra (`presid` acha `Presidência`) e o plural vale pelo singular (`ações` acha `ação`, `casas` acha `casa`). Os resultados vêm com os melhores primeiro: título pesa mais que descrição, que pesa mais que o texto, e a palavra inteira pesa mais que só o começo. Palavras como "de", "da" e "para" são ignoradas, e a busca olha no máximo as 8 primeiras palavras. Ainda não corrige erros de digitação (`Fernandha` não acha `Fernanda`): isso está planejado.
+Todas as palavras digitadas precisam aparecer (em qualquer ordem) no título, na descrição ou no texto da página. Vale o começo da palavra (`presid` acha `Presidência`), e o plural acha o singular (`ações` acha `ação`, `casas` acha `casa`). Os resultados vêm com os melhores primeiro: título pesa mais que descrição, que pesa mais que o texto, e a palavra inteira pesa mais que só o começo. Palavras como "de", "da" e "para" são ignoradas, e a busca olha no máximo as 8 primeiras palavras. Ainda não corrige erros de digitação (`Fernandha` não acha `Fernanda`): isso está planejado.
 
 ## Como recebo inscrições ou mensagens de visitantes?
 
-Com um **formulário público**. Crie (ou use) o tipo de conteúdo do envio (por exemplo `inscricao`, com os campos e os "obrigatórios" que quiser), uma seção para guardar os envios e, dentro do site, um conteúdo do tipo `formulario` dizendo qual é a seção, qual é o tipo e quais campos mostrar. Na pele, o comando `<@formulario@>` desenha o formulário. Cada envio chega **privado**; você vê a lista em "Envios recebidos" na tela do formulário e aprova publicando (ou apaga o que for lixo). Ele não precisa de JavaScript e se protege de robôs, de envios em massa e de conteúdo perigoso. Ainda **não** há aviso por e-mail, etapas de aprovação, anexos nem cadastro de participante; as decisões estão no [ADR 0013](../adr/0013-formularios-publicos.md).
+Com um **formulário público**. Crie (ou use) o tipo de conteúdo do envio, por exemplo `inscricao`, com os campos que quiser e quais são obrigatórios. Crie uma seção para guardar os envios. No site, crie um conteúdo do tipo `formulario` e diga qual é a seção, qual é o tipo e quais campos mostrar. Na pele, o comando `<@formulario@>` desenha o formulário. Cada envio chega **privado**; você vê a lista em "Envios recebidos" na tela do formulário e aprova publicando (ou apaga o que for lixo). Ele não precisa de JavaScript e se protege de robôs, de envios em massa e de conteúdo perigoso. Ainda **não** há aviso por e-mail, etapas de aprovação, anexos nem cadastro de participante; as decisões estão no [ADR 0013](../adr/0013-formularios-publicos.md).
 
 ## Como fico sabendo das novidades?
 
-Pelo [CHANGELOG](../../CHANGELOG.md) e pelas *releases* em <https://github.com/publicare/publicare4/releases>. Basta clicar em "Watch" → "Custom" → "Releases" no GitHub.
+Pelo [CHANGELOG](../../CHANGELOG.md) e pelas *releases* em <https://github.com/publicare/publicare4/releases>. Clique em "Watch", depois em "Custom" e "Releases" no GitHub.
 
 ## Posso ajudar?
 

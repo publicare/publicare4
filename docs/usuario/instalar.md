@@ -8,9 +8,9 @@ publico: administrador
 
 # Como instalar o Publicare
 
-O jeito mais simples: **baixe o `instalar.php`, envie para a pasta do seu site e abra no navegador.** Ele confere o servidor, baixa o Publicare, confere a assinatura de segurança e leva você a um assistente com poucas perguntas.
+O jeito mais simples: **baixe o `instalar.php`, envie para a pasta do seu site e abra no navegador.** Ele confere o servidor, baixa o Publicare e confere a assinatura de segurança. Depois leva você a um assistente com poucas perguntas.
 
-> Os requisitos exatos e o que mudou em cada versão não ficam neste texto, para ele não envelhecer: a **lista de requisitos** do próprio instalador mostra o que o seu servidor precisa, e as novidades ficam no registro de mudanças (CHANGELOG) do projeto.
+> Os requisitos exatos e o que mudou em cada versão não ficam neste texto, para ele não envelhecer. A **lista de requisitos** do instalador mostra o que o seu servidor precisa, e as novidades ficam no CHANGELOG do projeto.
 
 ## O que você precisa
 

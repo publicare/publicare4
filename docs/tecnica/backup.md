@@ -34,7 +34,7 @@ bin/pbl backup enviar                             # destino remoto: ainda não d
 Tarefa `backup` (60 s, fora do pseudo-cron). Estado em `dados/backup/estado.json`. Trava ocupada → tenta no minuto seguinte.
 
 ## Limitações atuais
-Sem destino remoto e sem criptografia (ver ADR). Só SQLite.
+Sem destino remoto e sem criptografia (ver ADR). A cópia funciona com qualquer banco do Publicare: o banco vai para um arquivo SQLite dentro do pacote, e a restauração o devolve ao banco em uso.
 
 ## Tela `/_pbl/copias` (`Pbl\Admin\TelasDeBackup`)
 Só orquestra o código de `Pbl\Backup`. Rotas: `GET /copias`, `POST /copias/criar|config|baixar|apagar|limpar|restaurar`, `GET /copias/restaurar?arquivo=` (confirmação). Só administrador geral; todo POST confere origem e CSRF; criar/config/baixar/apagar/limpar pedem a senha (modo elevado) e restaurar pede sempre, mais a palavra `RESTAURAR` e o aviso marcado. O download é por POST (sem URL guardável), com `Cache-Control: no-store`. Cópias do atualizador (`*.sqlite`) e protegidas não podem ser apagadas pela tela.
