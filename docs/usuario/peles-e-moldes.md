@@ -24,7 +24,7 @@ O Publicare traz três peles prontas:
 | `portal` | Visual de portal: a página inicial tem faixa com carrossel de destaques, as últimas notícias e o conteúdo; as demais são páginas internas. |
 | `onepage` | Site de uma página só: o menu leva às seções da mesma página. |
 
-Nenhuma carrega arquivos de servidores de terceiros. A `basica` funciona sem JavaScript; `portal` e `onepage` usam um pouco para o menu e o carrossel.
+Nenhuma carrega arquivos de servidores de terceiros. A `basica` funciona sem JavaScript; `portal` e `onepage` usam um pouco para o menu e o carrossel; a `publicare` usa um arquivo pequeno só para o botão de tema.
 
 ## Trocar de pele
 

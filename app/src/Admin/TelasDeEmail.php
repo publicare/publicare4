@@ -88,7 +88,7 @@ final class TelasDeEmail
             . Pagina::campo('campo-remetente', 'remetente', 'Remetente', $c['remetente'], ['maxlength' => 255, 'ajuda' => 'Ex.: Meu Site <nao-responda@exemplo.org>', 'autocomplete' => 'off'])
             . Pagina::campo('campo-host', 'host', 'Servidor SMTP', $c['host'], ['maxlength' => 253, 'autocomplete' => 'off'])
             . Pagina::campo('campo-porta', 'porta', 'Porta', (string) $c['porta'], ['tipo' => 'number', 'min' => 1, 'max' => 65535, 'inputmode' => 'numeric'])
-            . Pagina::campo('campo-seguranca', 'seguranca', 'Segurança da conexão', $c['seguranca'], ['tipo' => 'select', 'opcoes' => $seguranca, 'ajuda' => 'Sem TLS ("Nenhuma") só vale quando o servidor é o e-mail da própria máquina: localhost, 127.0.0.1 ou ::1. Para qualquer outro servidor use TLS ou STARTTLS, com certificado válido.'])
+            . Pagina::campo('campo-seguranca', 'seguranca', 'Segurança da conexão', $c['seguranca'], ['tipo' => 'select', 'opcoes' => $seguranca, 'ajuda' => '"Nenhuma" só vale para o e-mail da própria máquina (localhost, 127.0.0.1 ou ::1). Nos outros servidores use TLS ou STARTTLS.'])
             . Pagina::campo('campo-usuario', 'usuario', 'Usuário do SMTP', $c['usuario'], ['maxlength' => 255, 'autocomplete' => 'off', 'ajuda' => 'Opcional: deixe usuário e senha em branco se o servidor local aceita envio sem login.'])
             . '<div class="mb-3"><label for="campo-senha-smtp" class="form-label">Senha do SMTP</label>'
             . '<input id="campo-senha-smtp" class="form-control" name="senha_smtp" type="password" autocomplete="new-password" maxlength="1024" value="" aria-describedby="ajuda-senha-smtp" placeholder="' . $h($c['senha']) . '">'
