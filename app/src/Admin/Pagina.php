@@ -179,6 +179,15 @@ final class Pagina
         }
     }
 
+    /** @var list<array{id: int, nome: string}> sites que a conta administra; o seletor só aparece com mais de um. Definido por `Painel`. */
+    private static array $sitesDoMenu = [];
+
+    /** @param list<array{id: int, nome: string}> $sites */
+    public static function definirSitesDoMenu(array $sites): void
+    {
+        self::$sitesDoMenu = $sites;
+    }
+
     /** Endereço do manual (config `manual_url` do site em contexto); sem site, o padrão. Definido por `Painel`. */
     private static string $manualUrl = ConfigDoSite::MANUAL_URL_PADRAO;
 
@@ -373,6 +382,17 @@ final class Pagina
         }
         $link = static fn (string $chave, string $href, string $rotulo): string => '<li><a href="' . self::h($href) . '"' . ($chave === $ativo ? ' aria-current="page"' : '') . '>' . $rotulo . '</a></li>';
         $nav = '<ul class="pbl-itens pbl-itens-topo">' . $link('inicio', '/_pbl/', 'Início') . '</ul>';
+        if (count(self::$sitesDoMenu) > 1) {
+            // Mais de um site na instalação: escolhe com qual deles as telas de Site, Domínios e Peles trabalham. Mantém a tela atual
+            // quando ela é de um site (`/_pbl/site/N/...`); nas outras, abre as configurações do site escolhido.
+            $resto = preg_match('#^/_pbl/site/[1-9][0-9]*(/[A-Za-z0-9/_.-]*)?$#D', self::$caminhoAtual, $m) === 1 ? ($m[1] ?? '') : null;
+            $itens = '';
+            foreach (self::$sitesDoMenu as $s) {
+                $destino = '/_pbl/site/' . $s['id'] . ($resto ?? '/configuracoes');
+                $itens .= '<li><a href="' . self::h($destino) . '"' . ($s['id'] === $site ? ' aria-current="true"' : '') . '>' . self::h($s['nome']) . '</a></li>';
+            }
+            $nav .= '<section class="pbl-grupo" aria-labelledby="pbl-grupo-site-em-uso"><h2 class="pbl-grupo-titulo" id="pbl-grupo-site-em-uso">Site em uso</h2><ul class="pbl-itens">' . $itens . '</ul></section>';
+        }
         foreach ($grupos as $n => [$titulo, $itens]) {
             $nav .= '<section class="pbl-grupo" aria-labelledby="pbl-grupo-' . $n . '"><h2 class="pbl-grupo-titulo" id="pbl-grupo-' . $n . '">' . self::h($titulo) . '</h2><ul class="pbl-itens">';
             foreach ($itens as [$chave, $href, $rotulo]) {

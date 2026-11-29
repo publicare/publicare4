@@ -27,6 +27,8 @@ use Symfony\Component\HttpFoundation\Response;
 final class Painel
 {
     public const PREFIXO = '/_pbl';
+    /** Cookie (só o número do site, sem dado pessoal) com o site em que a pessoa está trabalhando; vale só sob /_pbl. */
+    public const COOKIE_DO_SITE = 'pbl4_site';
     /** Cookie não-HttpOnly que só indica "há sessão" para a barra de edição (ADR 0022). */
     public const INDICADOR = 'pbl4_ind';
 
@@ -127,12 +129,17 @@ final class Painel
         if ($this->barradaPorSenhaProvisoria($requisicao, $sessao)) {
             return new RedirectResponse(TelasDeSenhaProvisoria::ROTA, Response::HTTP_SEE_OTHER);
         }
-        $this->prepararBarra($sessao);
+        $siteEscolhido = $this->prepararBarra($sessao, $requisicao);
         if ($requisicao->getMethod() === 'GET') {
             PseudoCron::talvez($this->servicos); // hospedagem sem cron: só no painel, só GET, nunca lança
         }
+        $resposta = $tela($sessao);
+        if ($siteEscolhido !== null && $siteEscolhido['pelaUrl']) {
+            // Lembra o site em que a pessoa está trabalhando para as telas que não trazem o site na URL (Início, Conteúdo…).
+            $resposta->headers->setCookie(Cookie::create(self::COOKIE_DO_SITE, (string) $siteEscolhido['id'], 0, self::PREFIXO, null, $requisicao->isSecure(), true, false, Cookie::SAMESITE_LAX));
+        }
 
-        return $tela($sessao);
+        return $resposta;
     }
 
     /**
@@ -148,9 +155,10 @@ final class Painel
         return !TelasDeSenhaProvisoria::atende(rtrim($requisicao->getPathInfo(), '/'), $requisicao->getMethod());
     }
 
-    /** Contador de pendências e links de revisão da barra; uma falha aqui nunca derruba a tela. */
-    private function prepararBarra(SessaoAtiva $sessao): void
+    /** Contador de pendências e links de revisão da barra; uma falha aqui nunca derruba a tela. @return array{id: int, pelaUrl: bool}|null o site do menu */
+    private function prepararBarra(SessaoAtiva $sessao, Request $requisicao): ?array
     {
+        $escolhido = null;
         try {
             $u = $sessao->usuario;
             $revisor = $this->servicos->revisao->ehRevisor($u);
@@ -159,28 +167,63 @@ final class Painel
             Pagina::definirRevisao(0, false, false);
         }
         try {
-            $siteDoMenu = $this->siteQueAdministra($sessao);
+            $sites = $this->sitesQueAdministra($sessao);
+            $escolhido = $this->siteDoMenu($sites, $requisicao);
+            $siteDoMenu = $escolhido === null ? null : $escolhido['id'];
             Pagina::definirMenu($sessao->usuario->administrador, $siteDoMenu);
+            Pagina::definirSitesDoMenu(array_map(static fn (\Pbl\Conteudo\Site $s): array => ['id' => $s->id, 'nome' => $s->nome], $sites));
             if ($siteDoMenu !== null) {
                 Pagina::definirManual((string) $this->servicos->configs->valor($siteDoMenu, 'manual_url'));
             }
         } catch (\Throwable) {
             Pagina::definirMenu($sessao->usuario->administrador, null);
+            Pagina::definirSitesDoMenu([]);
+            $escolhido = null;
         }
+
+        return $escolhido;
     }
 
-    /** Primeiro site que a conta administra (item "Site" do menu); null se nenhum. */
-    private function siteQueAdministra(SessaoAtiva $sessao): ?int
+    /**
+     * O site que o menu mostra: o da URL (`/_pbl/site/N/...`), senão o lembrado no cookie, senão o primeiro. Só entre os que a conta administra.
+     *
+     * @param list<\Pbl\Conteudo\Site> $sites
+     * @return array{id: int, pelaUrl: bool}|null
+     */
+    private function siteDoMenu(array $sites, Request $requisicao): ?array
+    {
+        if ($sites === []) {
+            return null;
+        }
+        $ids = array_map(static fn (\Pbl\Conteudo\Site $s): int => $s->id, $sites);
+        if (preg_match('#^' . preg_quote(self::PREFIXO, '#') . '/site/([1-9][0-9]{0,9})(?:/|$)#D', $requisicao->getPathInfo(), $m) === 1 && in_array((int) $m[1], $ids, true)) {
+            return ['id' => (int) $m[1], 'pelaUrl' => true];
+        }
+        $lembrado = $requisicao->cookies->get(self::COOKIE_DO_SITE);
+        if (is_string($lembrado) && ctype_digit($lembrado) && in_array((int) $lembrado, $ids, true)) {
+            return ['id' => (int) $lembrado, 'pelaUrl' => false];
+        }
+
+        return ['id' => $ids[0], 'pelaUrl' => false];
+    }
+
+    /**
+     * Sites que a conta administra, na ordem de cadastro (itens "Site" do menu e seletor de site).
+     *
+     * @return list<\Pbl\Conteudo\Site>
+     */
+    private function sitesQueAdministra(SessaoAtiva $sessao): array
     {
         $u = $sessao->usuario;
+        $lista = [];
         foreach ($this->servicos->sites->todos() as $site) {
             $raiz = $site->objetoRaizId === null ? null : $this->servicos->objetos->porId($site->objetoRaizId);
             if ($this->servicos->permissoes->podeAdministrarSite($u, $raiz)) {
-                return $site->id;
+                $lista[] = $site;
             }
         }
 
-        return null;
+        return $lista;
     }
 
     /** API da barra de edição: sem sessão devolve 401 em JSON (e não o redirecionamento das telas). */
