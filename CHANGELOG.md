@@ -6,6 +6,9 @@ Enquanto a versão for `0.x`, o projeto ainda não promete estabilidade: mudanç
 
 ## [Não lançado]
 
+## [0.1.0-rc.18] - 2026-11-29
+
+> **Em resumo:** seletor de site no painel (para instalações com mais de um site, como a do manual) e as capturas de tela do manual.
 
 ### Adicionado
 - **Seletor de site no painel:** com mais de um site na instalação (por exemplo o manual), o menu ganha "Site em uso" e as telas de Configurações, Domínios, Peles, Redirecionamentos e Menu seguem o site escolhido. O seletor mantém a tela atual ao trocar; a escolha fica lembrada num cookie sob `/_pbl` (só o número do site) para as telas sem site na URL. Com um site só, nada muda.
