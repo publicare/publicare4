@@ -6,6 +6,9 @@ Enquanto a versão for `0.x`, o projeto ainda não promete estabilidade: mudanç
 
 ## [Não lançado]
 
+## [0.1.0-rc.19] - 2026-11-29
+
+> **Em resumo:** a lista de conteúdo vira tabela no desktop, o texto do manual fica mais direto, e uma varredura do painel (desktop e celular) corrige layouts e troca o laranja de destaque pelo azul-marinho.
 
 ### Alterado
 - **Texto do manual revisado:** frases mais curtas e diretas nas perguntas frequentes, em Atualizar, em Modelos e demonstração e em Instalar (sem cadeias de ponto e vírgula, sem "basta" e "permite"). Corrigido o que estava desatualizado: o logotipo da pele `publicare` é azul-marinho (não laranja), a pele agora tem o `tema.js` do botão de tema, e a cópia de segurança vale para qualquer banco. Duas ajudas de campo do painel (e-mail e feed) ficaram mais curtas.
