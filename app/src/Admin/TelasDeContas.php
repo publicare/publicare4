@@ -154,7 +154,7 @@ final class TelasDeContas
             $opcoes .= '<option value="' . $chave . '"' . ($situacao === $chave ? ' selected' : '') . '>' . ucfirst($chave) . '</option>';
         }
 
-        return '<form method="get" action="' . $this->linkLista() . '" class="d-flex gap-2 align-items-center mb-3" role="search">'
+        return '<form method="get" action="' . $this->linkLista() . '" class="d-flex flex-wrap gap-2 align-items-center mb-3" role="search">'
             . '<label for="campo-busca" class="visually-hidden">Buscar por login, nome ou e-mail</label>'
             . '<input id="campo-busca" class="form-control flex-grow-1 w-auto" type="search" name="q" maxlength="200" placeholder="Login, nome ou e-mail" value="' . Pagina::h($busca) . '">'
             . '<label for="campo-situacao" class="visually-hidden">Situação</label><select id="campo-situacao" class="form-select w-auto flex-shrink-0" name="situacao">' . $opcoes . '</select>'

@@ -331,7 +331,7 @@ final class AdminNavegacaoTest extends TestCase
         $f = $this->filho($this->inicio, 'Varanda com cadeiras', 'varanda', 'privado');
         $h = $this->html($this->req('GET', '/_pbl/conteudo/' . $this->inicio->id, $this->token('admin')));
 
-        self::assertStringContainsString('<ul class="pbl-lista-conteudo"', $h);
+        self::assertStringContainsString('<ul class="pbl-lista-conteudo', $h);
         self::assertStringNotContainsString('<table', explode('pbl-lista-conteudo', $h, 2)[1]);
         self::assertStringContainsString('class="pbl-icone" role="img" title="Página" aria-label="Tipo: Página"', $h);
         self::assertStringContainsString('<span class="pbl-lc-classe">Página</span>', $h);
@@ -418,7 +418,7 @@ final class AdminNavegacaoTest extends TestCase
         self::assertStringNotContainsString('navbar-toggler', $h);
         self::assertStringContainsString('viewport-fit=cover', $h);
         self::assertDoesNotMatchRegularExpression('/style="[^"]*width\s*:\s*\d/', $h, 'sem largura fixa inline');
-        self::assertStringContainsString('class="pbl-lista-conteudo"', $h);
+        self::assertStringContainsString('class="pbl-lista-conteudo', $h);
         $css = (string) file_get_contents(__DIR__ . '/../public/_pbl/assets/pbl.css');
         self::assertStringContainsString('safe-area-inset-left', $css);
         self::assertStringContainsString('@media (min-width: 1200px)', $css);
@@ -428,7 +428,7 @@ final class AdminNavegacaoTest extends TestCase
     {
         $this->filho($this->inicio, 'Linha nova', 'linha-nova', 'publicado');
         $h = $this->html($this->req('GET', '/_pbl/conteudo/' . $this->inicio->id, $this->token('admin')));
-        self::assertStringContainsString('<ul class="pbl-lista-conteudo"', $h);
+        self::assertStringContainsString('<ul class="pbl-lista-conteudo', $h);
         self::assertStringContainsString('class="pbl-icone" role="img" title="Página"', $h);
         self::assertStringContainsString('<span class="pbl-lc-classe">Página</span>', $h);
         self::assertMatchesRegularExpression('/class="pbl-lc-selo"><span class="badge[^>]*>publicado/', $h);
@@ -457,7 +457,7 @@ final class AdminNavegacaoTest extends TestCase
     {
         $this->filho($this->inicio, 'Qualquer', 'qualquer');
         $h = $this->html($this->req('GET', '/_pbl/conteudo/' . $this->inicio->id, $this->token('admin')));
-        $lista = substr($h, (int) strpos($h, '<ul class="pbl-lista-conteudo"'));
+        $lista = substr($h, (int) strpos($h, '<ul class="pbl-lista-conteudo'));
         self::assertDoesNotMatchRegularExpression('/\sstyle=|\son[a-z]+=/i', $lista);
     }
 
@@ -492,7 +492,7 @@ final class AdminNavegacaoTest extends TestCase
     {
         $this->filho($this->inicio, 'Somente leitura', 'somente-leitura', 'privado');
         $h = $this->html($this->req('GET', '/_pbl/conteudo/' . $this->inicio->id, $this->token('leitor')));
-        $lista = substr($h, (int) strpos($h, '<ul class="pbl-lista-conteudo"'));
+        $lista = substr($h, (int) strpos($h, '<ul class="pbl-lista-conteudo'));
         $lista = substr($lista, 0, (int) strpos($lista, '</ul></li></ul>') ?: null);
         foreach (['Recortar', 'Apagar', 'Publicar', 'Editar', 'type="checkbox"'] as $x) {
             self::assertStringNotContainsString($x, $lista, $x);

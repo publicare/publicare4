@@ -11,6 +11,9 @@ Enquanto a versão for `0.x`, o projeto ainda não promete estabilidade: mudanç
 - **Texto do manual revisado:** frases mais curtas e diretas nas perguntas frequentes, em Atualizar, em Modelos e demonstração e em Instalar (sem cadeias de ponto e vírgula, sem "basta" e "permite"). Corrigido o que estava desatualizado: o logotipo da pele `publicare` é azul-marinho (não laranja), a pele agora tem o `tema.js` do botão de tema, e a cópia de segurança vale para qualquer banco. Duas ajudas de campo do painel (e-mail e feed) ficaram mais curtas.
 - **Lista de conteúdo em tabela no desktop:** a partir de 1024 px a lista (Conteúdo, Lixeira, Vencidos e filhos de uma página) ganha cabeçalho e colunas alinhadas: Título, Tipo, Situação, Atualizado e Ações. No celular continua em cartões. A quantidade de filhos e os extras ficam sob o título.
 
+### Corrigido
+- **Varredura visual do painel (desktop e celular):** a cor de destaque do painel (menu ativo, links, marca, contagem de Revisar) passa do laranja para o azul-marinho da pele do site. Corrigido: a lista de Revisar herdou o layout de tabela (agora a tabela vale só onde há cabeçalho); filtro de Contas estourava a largura no celular; resumos recolhíveis dos campos do tipo e de "Que tipos podem ficar dentro" apertavam o texto no celular; cabeçalhos de tabela ("Frequência", "Última execução") quebravam no meio da palavra; ícone e botão "Usar neste site" ficavam desalinhados na tela de Peles.
+
 
 ## [0.1.0-rc.18] - 2026-11-29
 
