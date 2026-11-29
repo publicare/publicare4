@@ -355,7 +355,7 @@ final class TelasDeNavegacao
         }
 
         return ($lote ? '<label class="pbl-lc-todos"><input class="form-check-input" type="checkbox" data-pbl-marcar-todos="ids[]"> Selecionar todos desta página</label>' : '')
-            . '<ul class="pbl-lista-conteudo" aria-label="Conteúdo dentro de ' . Pagina::h($atual->titulo) . '">' . $linhas . '</ul>'
+            . '<ul class="pbl-lista-conteudo" aria-label="Conteúdo dentro de ' . Pagina::h($atual->titulo) . '">' . LinhaDeConteudo::cabecalho($lote) . $linhas . '</ul>'
             . ($lote ? $this->barraDeLote($sessao, $atual, $volta) : '');
     }
 

@@ -6,6 +6,11 @@ Enquanto a versão for `0.x`, o projeto ainda não promete estabilidade: mudanç
 
 ## [Não lançado]
 
+
+### Alterado
+- **Lista de conteúdo em tabela no desktop:** a partir de 1024 px a lista (Conteúdo, Lixeira, Vencidos e filhos de uma página) ganha cabeçalho e colunas alinhadas: Título, Tipo, Situação, Atualizado e Ações. No celular continua em cartões. A quantidade de filhos e os extras ficam sob o título.
+
+
 ## [0.1.0-rc.18] - 2026-11-29
 
 > **Em resumo:** seletor de site no painel (para instalações com mais de um site, como a do manual) e as capturas de tela do manual.

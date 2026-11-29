@@ -215,9 +215,10 @@ main .form-check { flex-wrap: wrap; }
 
 /* Lista de conteúdo (ADR 0032): linha única LinhaDeConteudo em todas as listas. Mobile-first; cores só por variáveis do Bootstrap (claro/escuro). */
 .pbl-lista-conteudo { --pbl-alvo: 44px; list-style: none; margin: 0 0 1rem; padding: 0; border: 1px solid var(--bs-border-color); border-radius: var(--bs-border-radius); background: var(--bs-body-bg); }
-.pbl-lc { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-areas: "sel icone titulo" "acoes acoes acoes" "extra extra extra"; gap: .5rem .75rem; align-items: start; padding: .75rem; border-top: 1px solid var(--bs-border-color); }
+.pbl-lc { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-areas: "sel icone titulo" "sel icone meta" "acoes acoes acoes" "extra extra extra"; gap: .25rem .75rem; align-items: start; padding: .75rem; border-top: 1px solid var(--bs-border-color); }
 .pbl-lc:first-child { border-top: 0; }
-.pbl-lc-sem-sel { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icone titulo" "acoes acoes" "extra extra"; }
+.pbl-lc-sem-sel { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icone titulo" "icone meta" "acoes acoes" "extra extra"; }
+.pbl-lc-cabecalho { display: none; }
 .pbl-lc-sel { grid-area: sel; display: flex; align-items: center; min-height: 40px; }
 .pbl-lc-sel input[type="checkbox"] { width: 1.4rem; height: 1.4rem; margin: 0; }
 .pbl-lc > .pbl-icone { grid-area: icone; }
@@ -227,7 +228,9 @@ main .form-check { flex-wrap: wrap; }
 .pbl-lc-link { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-weight: 600; font-size: 1.0625rem; line-height: 1.3; color: var(--bs-body-color); text-decoration: none; }
 .pbl-lc-link:hover { text-decoration: underline; }
 .pbl-lc-link:focus-visible, .pbl-lc-acao:focus-visible, .pbl-lc-item:focus-visible { outline: 3px solid var(--bs-primary); outline-offset: 2px; }
-.pbl-lc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .5rem; margin: .25rem 0 0; font-size: .8125rem; line-height: 1.4; color: var(--bs-secondary-color); }
+.pbl-lc-meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .5rem; margin: 0; font-size: .8125rem; line-height: 1.4; color: var(--bs-secondary-color); }
+.pbl-lc-sub { display: flex; flex-wrap: wrap; gap: .15rem .5rem; margin: .15rem 0 0; font-size: .8125rem; line-height: 1.4; color: var(--bs-secondary-color); }
+.pbl-lc-sub > * + *::before { content: "·"; margin-right: .5rem; }
 .pbl-lc-meta > * + *::before { content: "·"; margin-right: .5rem; }
 .pbl-lc-meta .badge::before { content: none; }
 .pbl-lc-data, .pbl-lc-filhos { white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -257,18 +260,31 @@ main .form-check { flex-wrap: wrap; }
 /* Celular em paisagem e tablet: linha horizontal, título com o espaço restante, ações à direita sem quebrar. */
 @media (min-width: 576px) {
   .pbl-lista-conteudo { --pbl-alvo: 40px; }
-  .pbl-lc { grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "sel icone titulo acoes" "extra extra extra extra"; align-items: center; }
-  .pbl-lc-sem-sel { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icone titulo acoes" "extra extra extra"; }
+  .pbl-lc { grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "sel icone titulo acoes" "sel icone meta acoes" "extra extra extra extra"; align-items: center; }
+  .pbl-lc-sem-sel { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icone titulo acoes" "icone meta acoes" "extra extra extra"; }
   .pbl-lc-acoes { grid-auto-columns: var(--pbl-alvo); flex-wrap: nowrap; justify-content: end; }
   .pbl-lc-acao { width: var(--pbl-alvo); }
 }
-/* Telas largas: data e filhos vão para a ponta direita da linha de metadados, discretos. */
-@media (min-width: 992px) {
-  .pbl-lc-data, .pbl-lc-filhos { order: 2; min-width: 5rem; text-align: right; margin-left: auto; }
-  .pbl-lc-data ~ .pbl-lc-filhos { margin-left: 0; }
-  .pbl-lc-data::before, .pbl-lc-filhos::before { content: none; }
-}
 @media (hover: none) and (pointer: coarse) and (max-width: 991.98px) { .pbl-lista-conteudo { --pbl-alvo: 44px; } }
+/* Desktop (1024 px ou mais): a lista vira uma tabela de colunas fixas (Título, Tipo, Situação, Atualizado, Ações) com cabeçalho; no celular continua cartão. */
+@media (min-width: 1024px) {
+  .pbl-lista-conteudo { --pbl-colunas: 1.75rem 40px minmax(0, 1fr) 6rem 5.75rem 7rem 11.5rem; --pbl-colunas-sem-sel: 40px minmax(0, 1fr) 6rem 5.75rem 7rem 11.5rem; }
+  .pbl-lc, .pbl-lc-cabecalho { grid-template-columns: var(--pbl-colunas); gap: 0 .75rem; align-items: center; }
+  .pbl-lc-extra-bloco { margin-top: .5rem; }
+  .pbl-lc { grid-template-areas: "sel icone titulo tipo situacao data acoes" "extra extra extra extra extra extra extra"; }
+  .pbl-lc-sem-sel { grid-template-columns: var(--pbl-colunas-sem-sel); grid-template-areas: "icone titulo tipo situacao data acoes" "extra extra extra extra extra extra"; }
+  .pbl-lc-meta { display: contents; }
+  .pbl-lc-meta > * + *::before { content: none; }
+  .pbl-lc-classe { grid-area: tipo; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; color: var(--bs-secondary-color); }
+  .pbl-lc-selo { grid-area: situacao; min-width: 0; }
+  .pbl-lc-data { grid-area: data; font-size: .875rem; color: var(--bs-secondary-color); }
+  .pbl-lc-acoes { justify-content: flex-end; }
+  .pbl-lc-cabecalho { display: grid; align-items: center; padding: .5rem .75rem; border-bottom: 1px solid var(--bs-border-color); background: var(--bs-tertiary-bg); border-radius: var(--bs-border-radius) var(--bs-border-radius) 0 0; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--bs-secondary-color); }
+  .pbl-lc-cabecalho.pbl-lc-sem-sel { grid-template-columns: var(--pbl-colunas-sem-sel); }
+  .pbl-lc-c-acoes { text-align: right; }
+  .pbl-lc-cabecalho + .pbl-lc { border-top: 0; }
+}
+
 
 /* barra de ações em lote: só aparece com itens marcados (com JavaScript) e fica fixa no rodapé (o body tem overflow, então sticky não serve) */
 .pbl-lote { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin: 0 0 1rem; padding: .75rem; border: 1px solid var(--bs-border-color); border-radius: var(--bs-border-radius); background: var(--bs-tertiary-bg); }

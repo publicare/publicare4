@@ -75,7 +75,7 @@ final class TelasDeLixeira
         if ($itens === []) {
             $corpo .= Pagina::alerta('info', 'A lixeira está vazia' . ($pedida === null ? '.' : ' nesta seção.'));
         } else {
-            $corpo .= '<ul class="pbl-lista-conteudo" aria-label="Conteúdo na lixeira">';
+            $corpo .= '<ul class="pbl-lista-conteudo" aria-label="Conteúdo na lixeira">' . LinhaDeConteudo::cabecalho(false, 'Alterado em');
             foreach ($itens as $o) {
                 $corpo .= $this->linha($sessao, $o);
             }

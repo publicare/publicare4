@@ -109,4 +109,25 @@ final class LinhaDeConteudoTest extends TestCase
         self::assertNull(DadosDaLinha::datas('', 'America/Sao_Paulo'));
         self::assertNull(DadosDaLinha::datas('lixo', 'America/Sao_Paulo'));
     }
+
+    public function testCabecalhoDasColunasEDecorativoEAcompanhaASelecao(): void
+    {
+        $com = LinhaDeConteudo::cabecalho(true);
+        self::assertStringContainsString('aria-hidden="true"', $com);
+        self::assertStringContainsString('pbl-lc-c-sel', $com);
+        foreach (['Título', 'Tipo', 'Situação', 'Atualizado', 'Ações'] as $coluna) {
+            self::assertStringContainsString('>' . $coluna . '<', $com);
+        }
+        $sem = LinhaDeConteudo::cabecalho(false, 'Venceu em');
+        self::assertStringNotContainsString('pbl-lc-c-sel', $sem);
+        self::assertStringContainsString('pbl-lc-sem-sel', $sem);
+        self::assertStringContainsString('>Venceu em<', $sem);
+    }
+
+    public function testFilhosEExtrasFicamSobOTituloETipoSituacaoEDataNaMeta(): void
+    {
+        $h = LinhaDeConteudo::renderizar(new DadosDaLinha(7, 'Seção', '/_pbl/objeto/7', null, 'pasta', '<span class="badge">publicado</span>', '2026-11-29T10:00:00Z', '29/11 10:00', '29/11/2026 10:00', 3, null, extras: ['peso 10']), []);
+        self::assertMatchesRegularExpression('#<div class="pbl-lc-titulo">.*<p class="pbl-lc-sub"><span class="pbl-lc-extra">peso 10</span><span class="pbl-lc-filhos">3 filhos</span></p></div>#s', $h);
+        self::assertMatchesRegularExpression('#</div><p class="pbl-lc-meta"><span class="pbl-lc-classe">pasta</span><span class="pbl-lc-selo">.*</span><time class="pbl-lc-data"#s', $h);
+    }
 }
