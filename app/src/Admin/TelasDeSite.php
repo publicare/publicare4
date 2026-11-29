@@ -480,12 +480,12 @@ final class TelasDeSite
         foreach ($this->peles->peles() as $p) {
             $ativa = $p === $site->pele;
             $corpo .= '<tr><td><code>' . Pagina::h($p) . '</code></td><td>' . count($this->peles->moldes($p)) . '</td><td>'
-                . ($ativa ? '<span class="badge text-bg-success">Ativa neste site</span>' : '<span class="text-body-secondary">—</span>') . '</td><td class="text-end">'
+                . ($ativa ? '<span class="badge text-bg-success">Ativa neste site</span>' : '<span class="text-body-secondary">—</span>') . '</td><td class="text-end"><div class="d-flex flex-wrap justify-content-end align-items-center gap-2">'
                 . '<div class="pbl-linha-acoes">' . Pagina::botaoIcone('arquivos', 'Ver arquivos', 'btn-outline-secondary', ['href' => $this->linkPeles($site) . '/' . $p, 'item' => $p]) . '</div>'
-                . ($ativa ? '' : '<form class="pbl-ativar-pele mt-2" method="post" action="' . $this->linkPeles($site) . '/ativar">' . $this->campoCsrf($sessao)
+                . ($ativa ? '' : '<form class="pbl-ativar-pele" method="post" action="' . $this->linkPeles($site) . '/ativar">' . $this->campoCsrf($sessao)
                     . '<input type="hidden" name="pele" value="' . Pagina::h($p) . '">' . $this->campoSenha($sessao, 'campo-senha-pele-' . md5($p))
                     . '<button type="submit" class="btn btn-sm btn-success" aria-label="Usar a pele ' . Pagina::h($p) . ' neste site">Usar neste site</button></form>')
-                . '</td></tr>';
+                . '</div></td></tr>';
         }
         $corpo .= '</tbody></table></div>';
 

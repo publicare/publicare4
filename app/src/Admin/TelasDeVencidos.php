@@ -60,7 +60,7 @@ final class TelasDeVencidos
         if ($achados === []) {
             $corpo .= Pagina::alerta('info', 'Nenhum conteúdo publicado está com a validade vencida' . ($pedida === null ? '.' : ' nesta seção.'));
         } else {
-            $corpo .= '<ul class="pbl-lista-conteudo" aria-label="Conteúdo vencido">' . LinhaDeConteudo::cabecalho(false, 'Venceu em');
+            $corpo .= '<ul class="pbl-lista-conteudo pbl-lista-conteudo--tabela" aria-label="Conteúdo vencido">' . LinhaDeConteudo::cabecalho(false, 'Venceu em');
             foreach ($achados as $o) {
                 $corpo .= $this->linha($sessao, $o);
             }

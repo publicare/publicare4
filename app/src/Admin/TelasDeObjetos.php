@@ -267,7 +267,7 @@ final class TelasDeObjetos
                     '<span class="badge ' . $this->classeDoEstado($f, $agora) . '">' . Pagina::h($quando) . '</span>', extras: ['peso ' . $f->peso],
                 ), $acoes);
             }
-            $corpo .= '<ul class="pbl-lista-conteudo mb-3" aria-label="Conteúdo dentro desta página">' . LinhaDeConteudo::cabecalho(false, 'Alterado em') . $itens . '</ul>';
+            $corpo .= '<ul class="pbl-lista-conteudo pbl-lista-conteudo--tabela mb-3" aria-label="Conteúdo dentro desta página">' . LinhaDeConteudo::cabecalho(false, 'Alterado em') . $itens . '</ul>';
             if ($total > self::POR_PAGINA) {
                 $base = $this->link($o->id) . '?' . http_build_query(array_filter(['ordem' => $ordem === 'peso' ? '' : $ordem, 'classe' => $classeId === null ? '' : (string) $classeId, 'estado' => $estado], static fn (string $v): bool => $v !== ''));
                 $corpo .= '<p class="text-body-secondary">Mostrando ' . ($inicio + 1) . ' a ' . min($total, $inicio + count($filhos)) . ' de ' . $total . '.';

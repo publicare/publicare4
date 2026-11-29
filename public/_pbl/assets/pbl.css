@@ -268,21 +268,21 @@ main .form-check { flex-wrap: wrap; }
 @media (hover: none) and (pointer: coarse) and (max-width: 991.98px) { .pbl-lista-conteudo { --pbl-alvo: 44px; } }
 /* Desktop (1024 px ou mais): a lista vira uma tabela de colunas fixas (Título, Tipo, Situação, Atualizado, Ações) com cabeçalho; no celular continua cartão. */
 @media (min-width: 1024px) {
-  .pbl-lista-conteudo { --pbl-colunas: 1.75rem 40px minmax(0, 1fr) 6rem 5.75rem 7rem 11.5rem; --pbl-colunas-sem-sel: 40px minmax(0, 1fr) 6rem 5.75rem 7rem 11.5rem; }
-  .pbl-lc, .pbl-lc-cabecalho { grid-template-columns: var(--pbl-colunas); gap: 0 .75rem; align-items: center; }
-  .pbl-lc-extra-bloco { margin-top: .5rem; }
-  .pbl-lc { grid-template-areas: "sel icone titulo tipo situacao data acoes" "extra extra extra extra extra extra extra"; }
-  .pbl-lc-sem-sel { grid-template-columns: var(--pbl-colunas-sem-sel); grid-template-areas: "icone titulo tipo situacao data acoes" "extra extra extra extra extra extra"; }
-  .pbl-lc-meta { display: contents; }
-  .pbl-lc-meta > * + *::before { content: none; }
-  .pbl-lc-classe { grid-area: tipo; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; color: var(--bs-secondary-color); }
-  .pbl-lc-selo { grid-area: situacao; min-width: 0; }
-  .pbl-lc-data { grid-area: data; font-size: .875rem; color: var(--bs-secondary-color); }
-  .pbl-lc-acoes { justify-content: flex-end; }
-  .pbl-lc-cabecalho { display: grid; align-items: center; padding: .5rem .75rem; border-bottom: 1px solid var(--bs-border-color); background: var(--bs-tertiary-bg); border-radius: var(--bs-border-radius) var(--bs-border-radius) 0 0; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--bs-secondary-color); }
-  .pbl-lc-cabecalho.pbl-lc-sem-sel { grid-template-columns: var(--pbl-colunas-sem-sel); }
-  .pbl-lc-c-acoes { text-align: right; }
-  .pbl-lc-cabecalho + .pbl-lc { border-top: 0; }
+  .pbl-lista-conteudo--tabela { --pbl-colunas: 1.75rem 40px minmax(0, 1fr) 6rem 5.75rem 7rem 11.5rem; --pbl-colunas-sem-sel: 40px minmax(0, 1fr) 6rem 5.75rem 7rem 11.5rem; }
+  .pbl-lista-conteudo--tabela .pbl-lc, .pbl-lista-conteudo--tabela .pbl-lc-cabecalho { grid-template-columns: var(--pbl-colunas); gap: 0 .75rem; align-items: center; }
+  .pbl-lista-conteudo--tabela .pbl-lc-extra-bloco { margin-top: .5rem; }
+  .pbl-lista-conteudo--tabela .pbl-lc { grid-template-areas: "sel icone titulo tipo situacao data acoes" "extra extra extra extra extra extra extra"; }
+  .pbl-lista-conteudo--tabela .pbl-lc-sem-sel { grid-template-columns: var(--pbl-colunas-sem-sel); grid-template-areas: "icone titulo tipo situacao data acoes" "extra extra extra extra extra extra"; }
+  .pbl-lista-conteudo--tabela .pbl-lc-meta { display: contents; }
+  .pbl-lista-conteudo--tabela .pbl-lc-meta > * + *::before { content: none; }
+  .pbl-lista-conteudo--tabela .pbl-lc-classe { grid-area: tipo; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; color: var(--bs-secondary-color); }
+  .pbl-lista-conteudo--tabela .pbl-lc-selo { grid-area: situacao; min-width: 0; }
+  .pbl-lista-conteudo--tabela .pbl-lc-data { grid-area: data; font-size: .875rem; color: var(--bs-secondary-color); }
+  .pbl-lista-conteudo--tabela .pbl-lc-acoes { justify-content: flex-end; }
+  .pbl-lista-conteudo--tabela .pbl-lc-cabecalho { display: grid; align-items: center; padding: .5rem .75rem; border-bottom: 1px solid var(--bs-border-color); background: var(--bs-tertiary-bg); border-radius: var(--bs-border-radius) var(--bs-border-radius) 0 0; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--bs-secondary-color); }
+  .pbl-lista-conteudo--tabela .pbl-lc-cabecalho.pbl-lc-sem-sel { grid-template-columns: var(--pbl-colunas-sem-sel); }
+  .pbl-lista-conteudo--tabela .pbl-lc-c-acoes { text-align: right; }
+  .pbl-lista-conteudo--tabela .pbl-lc-cabecalho + .pbl-lc { border-top: 0; }
 }
 
 
@@ -315,3 +315,6 @@ td > .pbl-linha-acoes { display: inline-flex; flex-wrap: nowrap; gap: .35rem; }
 .pbl-ativar-pele { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; text-align: left; }
 .pbl-ativar-pele > .mb-3 { flex: 1 1 12rem; margin: 0 !important; }
 .pbl-ativar-pele .form-label { margin-bottom: .15rem; font-size: .8125rem; }
+
+/* Cabeçalhos de tabela do painel: nunca quebram no meio da palavra (Frequência, Última execução). */
+@media (min-width: 768px) { main .table th[scope="col"] { white-space: nowrap; } }
