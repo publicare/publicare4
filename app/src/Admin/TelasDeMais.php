@@ -42,6 +42,7 @@ final class TelasDeMais
         }
         $itens[] = [Painel::PREFIXO . '/atualizacao', 'Atualização', 'Ver a versão instalada e atualizar o PBL4.'];
         $itens[] = [Painel::PREFIXO . '/copias', 'Cópias de segurança', 'Gerar, baixar e restaurar cópias do site.'];
+        $itens[] = [Painel::PREFIXO . '/banco', 'Banco de dados', 'Qual banco o site usa e se ele está em dia.'];
         $itens[] = [Painel::PREFIXO . '/tarefas', 'Tarefas agendadas', 'O que roda sozinho: agendamentos, republicação e limpeza.'];
 
         return $this->resposta($itens, $barra);

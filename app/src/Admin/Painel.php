@@ -66,6 +66,7 @@ final class Painel
         $rotaDeAtualizacao = TelasDeAtualizacao::rota(self::PREFIXO, $caminho, $metodo);
         $rotaDeBackup = TelasDeBackup::rota(self::PREFIXO, $caminho, $metodo);
         $rotaDeCron = TelasDeCron::rota(self::PREFIXO, $caminho, $metodo);
+        $rotaDeBanco = TelasDeBanco::rota(self::PREFIXO, $caminho, $metodo);
         $rotaDeRevisao = TelasDeRevisao::rota(self::PREFIXO, $caminho, $metodo);
         $rotaDeNavegacao = TelasDeNavegacao::rota(self::PREFIXO, $caminho, $metodo);
         $rotaDePilha = TelasDePilha::rota(self::PREFIXO, $caminho, $metodo);
@@ -92,6 +93,7 @@ final class Painel
             $rotaDeSite !== null => $this->comSessao($requisicao, fn (SessaoAtiva $s): Response => (new TelasDeSite($this->servicos, $this->rede, $this->csrf))->tratar($s, $rotaDeSite, $requisicao)),
             $rotaDeAtualizacao !== null => $this->comSessao($requisicao, fn (SessaoAtiva $s): Response => (new TelasDeAtualizacao($this->servicos, $this->rede, $this->csrf))->tratar($s, $rotaDeAtualizacao, $requisicao)),
             $rotaDeBackup !== null => $this->comSessao($requisicao, fn (SessaoAtiva $s): Response => (new TelasDeBackup($this->servicos, $this->rede, $this->csrf))->tratar($s, $rotaDeBackup, $requisicao)),
+            $rotaDeBanco !== null => $this->comSessao($requisicao, fn (SessaoAtiva $s): Response => (new TelasDeBanco($this->servicos, $this->rede, $this->csrf))->tratar($s, $rotaDeBanco, $requisicao)),
             $rotaDeCron !== null => $this->comSessao($requisicao, fn (SessaoAtiva $s): Response => (new TelasDeCron($this->servicos, $this->rede, $this->csrf))->tratar($s, $rotaDeCron, $requisicao)),
             $rotaDeRevisao !== null => $this->comSessao($requisicao, fn (SessaoAtiva $s): Response => (new TelasDeRevisao($this->servicos, $this->rede, $this->csrf))->tratar($s, $rotaDeRevisao, $requisicao)),
             $rotaDeNavegacao !== null => $this->comSessao($requisicao, fn (SessaoAtiva $s): Response => (new TelasDeNavegacao($this->servicos, $this->rede, $this->csrf))->tratar($s, $rotaDeNavegacao, $requisicao)),

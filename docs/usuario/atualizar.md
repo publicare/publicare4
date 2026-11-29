@@ -64,20 +64,7 @@ A verificação de novidades pode ser desligada: veja `verificar` na [configura�
 
 ## Trocar de banco de dados
 
-Hoje o Publicare usa SQLite. Outros bancos (MySQL, MariaDB e PostgreSQL) estão previstos, mas ainda não estão liberados. Já existe o comando que passa um site instalado, com todo o conteúdo, de um banco para outro: `bin/pbl banco-trocar`. Ainda não use em site de verdade.
-
-```bash
-# 1. Só conferir: mostra o que seria copiado e não grava nada (ainda não liberado)
-php bin/pbl banco-trocar --simular --para=BANCO --host=SERVIDOR --nome=NOME --usuario=USUARIO
-# 2. Trocar de verdade (ainda não liberado; pede a senha do banco novo)
-php bin/pbl banco-trocar --para=BANCO --host=SERVIDOR --nome=NOME --usuario=USUARIO
-```
-
-O banco novo precisa existir e estar vazio. Faça antes uma cópia de segurança. Durante a cópia o site fica em manutenção. No fim, o Publicare compara cada tabela dos dois lados. Se algo não bater, não troca nada.
-
-O banco antigo não é alterado. Guarde por alguns dias. Para voltar atrás, use `bin/pbl banco-trocar --voltar`: o que foi gravado no banco novo depois da troca não volta para o antigo.
-
-Se o banco é definido por variáveis de ambiente (`PBL_BANCO_*`), o comando recusa: tire as variáveis antes.
+O Publicare guarda o conteúdo num banco de dados. Passar o site de um banco para outro tem guia próprio: [Banco de dados](banco-de-dados.md).
 
 ## Outros comandos que você pode ver
 - `bin/pbl versao`: mostra a versão instalada.

@@ -297,7 +297,7 @@ final class Pagina
     /**
      * Item do menu que a rota ocupa: o mapa de prefixos é o único lugar que decide, e `/objeto/…` e `/classe…` deixam de cair em
      * "Início". Telas novas registram o prefixo aqui. Valores: inicio, conteudo, revisar, vencidos, lixeira, pilha, tipos, peles,
-     * site-config, site-dominios, site-redirecionamentos, site-menu, contas, perfil, email, atualizacao, copias, tarefas, mais.
+     * site-config, site-dominios, site-redirecionamentos, site-menu, contas, perfil, email, atualizacao, copias, banco, tarefas, mais.
      */
     public static function itemAtivo(string $caminho): string
     {
@@ -314,7 +314,7 @@ final class Pagina
             'revisar' => ['/_pbl/revisar', '/_pbl/pendencias', '/_pbl/meus-envios', '/_pbl/revisao'],
             'tipos' => ['/_pbl/classes', '/_pbl/classe'], 'peles' => ['/_pbl/modelos'],
             'contas' => ['/_pbl/contas', '/_pbl/conta'], 'perfil' => ['/_pbl/perfil'], 'email' => ['/_pbl/email'],
-            'atualizacao' => ['/_pbl/atualizacao'], 'copias' => ['/_pbl/copias'], 'tarefas' => ['/_pbl/tarefas'],
+            'atualizacao' => ['/_pbl/atualizacao'], 'copias' => ['/_pbl/copias'], 'banco' => ['/_pbl/banco'], 'tarefas' => ['/_pbl/tarefas'],
             'mais' => ['/_pbl/mais'],
         ];
         foreach ($mapa as $item => $prefixos) {
@@ -377,7 +377,7 @@ final class Pagina
         if ($administrador) {
             $grupos[] = ['Sistema', [
                 ['email', '/_pbl/email', 'E-mail do site'], ['atualizacao', '/_pbl/atualizacao', 'Atualização'],
-                ['copias', '/_pbl/copias', 'Cópias de segurança'], ['tarefas', '/_pbl/tarefas', 'Tarefas agendadas'],
+                ['copias', '/_pbl/copias', 'Cópias de segurança'], ['banco', '/_pbl/banco', 'Banco de dados'], ['tarefas', '/_pbl/tarefas', 'Tarefas agendadas'],
             ]];
         }
         $link = static fn (string $chave, string $href, string $rotulo): string => '<li><a href="' . self::h($href) . '"' . ($chave === $ativo ? ' aria-current="page"' : '') . '>' . $rotulo . '</a></li>';

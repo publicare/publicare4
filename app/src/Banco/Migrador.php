@@ -103,6 +103,12 @@ final class Migrador
         }
     }
 
+    /** A maior versão de migração que este código conhece (o esquema esperado), sem tocar no banco. */
+    public function ultimaVersao(): int
+    {
+        return $this->migracoes === [] ? 0 : max(array_map(static fn (Migracao $m): int => $m->versao(), $this->migracoes));
+    }
+
     public function versaoAtual(): int
     {
         $this->garantirTabelaDeVersao();

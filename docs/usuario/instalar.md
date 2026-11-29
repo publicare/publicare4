@@ -28,7 +28,7 @@ Você não precisa criar banco de dados: por padrão o Publicare usa um arquivo 
 4. **Abra no navegador** `https://seu-endereco/instalar.php`.
 5. Confira a **lista de requisitos**. Cada item com ✘ diz como corrigir; os ⚠ são só avisos.
 6. Clique em **Baixar e instalar**. Pode levar alguns minutos. O instalador confere a assinatura e o SHA-256 do pacote; **se qualquer conferência falhar, nada é instalado** e ele diz o motivo.
-7. Clique em **Continuar** para o assistente do site (etapa 2) e responda: nome e endereço do site, conta de administrador, modelos opcionais (pode pular), o banco de dados (o SQLite já vem marcado) e uma revisão final.
+7. Clique em **Continuar** para o assistente do site (etapa 2) e responda: nome e endereço do site, conta de administrador, modelos opcionais (pode pular), o banco de dados (o SQLite já vem marcado; veja [Banco de dados](banco-de-dados.md)) e uma revisão final.
 8. Na tela **Pronto** estão os próximos passos: a linha do cron, onde fica a cópia de segurança, como atualizar e como entrar.
 
 O `instalar.php` **apaga a si mesmo** no fim. Se não conseguir, a página avisa: apague-o à mão. Ele também se recusa a rodar se o site já estiver instalado.
