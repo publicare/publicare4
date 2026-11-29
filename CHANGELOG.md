@@ -6,6 +6,11 @@ Enquanto a versão for `0.x`, o projeto ainda não promete estabilidade: mudanç
 
 ## [Não lançado]
 
+
+### Adicionado
+- **Multibanco, fechamento:** tela **Banco de dados** no painel (Sistema), só leitura e só administrador: qual banco o site usa, onde ele está, a versão do esquema e o pré-voo (extensão, conexão, versão do servidor, codificação e privilégios; o botão "Verificar agora" cria e apaga uma tabela de teste). `bin/pbl instalar` ganha `--banco`, `--banco-host`, `--banco-porta`, `--banco-nome`, `--banco-usuario`, `--banco-senha-env`, `--banco-schema` e `--banco-tls`, com o mesmo pré-voo do assistente web. Guia novo no manual (Banco de dados) e guia técnico (`docs/tecnica/banco.md`).
+
+
 ## [0.1.0-rc.19] - 2026-11-29
 
 > **Em resumo:** a lista de conteúdo vira tabela no desktop, o texto do manual fica mais direto, e uma varredura do painel (desktop e celular) corrige layouts e troca o laranja de destaque pelo azul-marinho.

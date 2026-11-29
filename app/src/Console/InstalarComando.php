@@ -8,6 +8,7 @@ use Pbl\Caminhos;
 use Pbl\Conteudo\Modelos;
 use Pbl\Instalacao\Instalador;
 use Pbl\Instalacao\PelesDistribuidas;
+use Pbl\Instalacao\PreparoDeBanco;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\QuestionHelper;
@@ -16,7 +17,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\Question;
 
-#[AsCommand(name: 'instalar', description: 'Instala o PBL4 (SQLite, pele básica e site de exemplo)')]
+#[AsCommand(name: 'instalar', description: 'Instala o PBL4 (SQLite por padrão; MySQL, MariaDB ou PostgreSQL com --banco)')]
 final class InstalarComando extends Command
 {
     public function __construct(private readonly Caminhos $caminhos)
@@ -33,6 +34,14 @@ final class InstalarComando extends Command
         $this->addOption('admin-email', null, InputOption::VALUE_REQUIRED, 'E-mail do administrador');
         $this->addOption('modelos', null, InputOption::VALUE_REQUIRED, 'Modelos opcionais a ativar, separados por vírgula (' . implode(', ', Modelos::NOMES) . ' ou todos)');
         $this->addOption('admin-nome', null, InputOption::VALUE_REQUIRED, 'Nome do administrador');
+        $this->addOption('banco', null, InputOption::VALUE_REQUIRED, 'Banco de dados: sqlite (padrão), mysql (também MariaDB) ou pgsql', 'sqlite');
+        $this->addOption('banco-host', null, InputOption::VALUE_REQUIRED, 'Servidor do banco (mysql e pgsql)');
+        $this->addOption('banco-porta', null, InputOption::VALUE_REQUIRED, 'Porta do banco (padrão do banco)');
+        $this->addOption('banco-nome', null, InputOption::VALUE_REQUIRED, 'Nome do banco (o banco precisa existir e estar vazio)');
+        $this->addOption('banco-usuario', null, InputOption::VALUE_REQUIRED, 'Usuário do banco');
+        $this->addOption('banco-senha-env', null, InputOption::VALUE_REQUIRED, 'Variável de ambiente com a senha do banco (sem ela, o comando pergunta)', 'PBL_BANCO_SENHA');
+        $this->addOption('banco-schema', null, InputOption::VALUE_REQUIRED, 'PostgreSQL: schema');
+        $this->addOption('banco-tls', null, InputOption::VALUE_REQUIRED, 'desligado | preferir | exigir', 'desligado');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -56,6 +65,23 @@ final class InstalarComando extends Command
                     'senha' => $senha,
                     'provisoria' => (bool) $input->getOption('admin-senha-provisoria'),
                 ];
+            }
+            $banco = (string) $input->getOption('banco');
+            if (!in_array($banco, ['sqlite', 'mysql', 'pgsql'], true)) {
+                throw new \InvalidArgumentException('--banco deve ser sqlite, mysql ou pgsql');
+            }
+            if ($banco !== 'sqlite') {
+                $senhaDoBanco = getenv((string) $input->getOption('banco-senha-env'));
+                if ($senhaDoBanco === false || $senhaDoBanco === '') {
+                    $senhaDoBanco = (string) (new QuestionHelper())->ask($input, $output, (new Question('Senha do banco: '))->setHidden(true)->setHiddenFallback(true));
+                }
+                $erroDoBanco = PreparoDeBanco::preparar(
+                    $this->caminhos, $banco, (string) $input->getOption('banco-host'), (string) $input->getOption('banco-porta'), (string) $input->getOption('banco-nome'),
+                    (string) $input->getOption('banco-usuario'), $senhaDoBanco, (string) $input->getOption('banco-schema'), (string) $input->getOption('banco-tls'),
+                );
+                if ($erroDoBanco !== null) {
+                    throw new \RuntimeException($erroDoBanco);
+                }
             }
             $escolhidos = array_values(array_filter(array_map('trim', explode(',', strtolower((string) $input->getOption('modelos')))), static fn (string $m): bool => $m !== ''));
             if (in_array('todos', $escolhidos, true)) {

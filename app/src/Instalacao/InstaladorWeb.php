@@ -9,11 +9,6 @@ use Pbl\Acesso\Rede;
 use Pbl\Acesso\Segredo;
 use Pbl\Acesso\SenhaPolitica;
 use Pbl\Admin\Pagina;
-use Pbl\Banco\ConfigBanco;
-use Pbl\Banco\ConfigDeBancoInvalida;
-use Pbl\Banco\Conexao;
-use Pbl\Banco\ErroDeConexao;
-use Pbl\Banco\GravadorDeConfigBanco;
 use Pbl\Caminhos;
 use Pbl\Conteudo\Modelos;
 use Pbl\Servicos;
@@ -204,34 +199,14 @@ final class InstaladorWeb
     }
 
     /**
-     * Escolha do banco (passo 5). SQLite é o padrão e não precisa de nada. Nos outros, testa a conexão e, só então, grava o `banco.json`
-     * (0600); a senha do banco nunca volta para a tela.
+     * Escolha do banco (passo 5): ver {@see PreparoDeBanco}.
      *
      * @param array<string, string> $c
      * @return string|null mensagem de erro, ou null se o banco está pronto para a instalação
      */
     private function prepararBanco(array $c, string $senha): ?string
     {
-        $arquivo = $this->caminhos->config() . '/banco.json';
-        if ($c['banco_tipo'] === 'sqlite') {
-            @unlink($arquivo); // uma tentativa anterior com outro banco não deve mandar nesta
-            return null;
-        }
-        try {
-            $config = new ConfigBanco($c['banco_tipo'], $c['banco_nome'], $c['banco_host'], $c['banco_porta'] === '' ? null : (int) $c['banco_porta'], $c['banco_usuario'], $senha);
-            $conexao = Conexao::abrir($config);
-            $conexao->fetchOne('SELECT 1');
-            if ($conexao->createSchemaManager()->tablesExist(['objeto'])) {
-                return 'Esse banco já tem um site do Publicare instalado.';
-            }
-        } catch (ConfigDeBancoInvalida | ErroDeConexao $e) {
-            return 'Não deu para usar o banco de dados: ' . $e->getMessage();
-        } catch (\Throwable) {
-            return 'Não deu para usar o banco de dados. Confira servidor, nome, usuário e senha.';
-        }
-        GravadorDeConfigBanco::gravar($this->caminhos, $config);
-
-        return null;
+        return PreparoDeBanco::preparar($this->caminhos, $c['banco_tipo'], $c['banco_host'], $c['banco_porta'], $c['banco_nome'], $c['banco_usuario'], $senha);
     }
 
     /** @param array<string, string> $v */

@@ -33,6 +33,8 @@ Primeiro critério de validação: um site real hoje em PBL3 rodando no PBL4 (vi
 
 ## Multi-banco (0.2)
 
+**Estado em 2026-11-29:** a0, a1, b, c, d1, d2, d3, e1, e2, f e g estão feitos e passam no CI em SQLite, MySQL, MariaDB e PostgreSQL; o site oficial já roda em MariaDB. Falta h (documentação, feita em fatias: [guia do manual](usuario/banco-de-dados.md) e [guia técnico](tecnica/banco.md)) e e3 (usuário de migração separado, depois da 0.2). Falta decidir o número da versão que declara o suporte.
+
 O 0.1.0 usa só SQLite. MySQL 8 e PostgreSQL 16 são a meta da 0.2, conforme o [ADR 0028](adr/0028-suporte-mysql-postgresql.md) (proposto; decisões D1 a D14 com padrões adotados, D11 a informar). A correção prévia z0 (este ADR e a documentação) fica fora da tabela. Cadeia crítica: a0 → a1 → b → d1 → e1 → f → g. Calendário: cerca de 12 semanas com 2 devs (suposição; a capacidade real não foi informada). Estimativas em dias-pessoa, ±40%; soma de 55,5 d.
 
 | Proj. | Escopo | Est. (d) | Depende de |

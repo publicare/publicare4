@@ -19,6 +19,9 @@ final class DocumentacaoTest extends TestCase
         'docs/plano.md',
         // Histórico datado de versões já publicadas; não se reescreve.
         'CHANGELOG.md',
+        // Os guias do próprio recurso: trazem a ressalva (em teste, previsto para a 0.2) logo no começo, e cada linha trata do banco.
+        'docs/usuario/banco-de-dados.md',
+        'docs/tecnica/banco.md',
         // Aqui MySQL/PostgreSQL são o banco de ORIGEM do PBL3, não suporte do produto.
         'docs/tecnica/migrar-do-pbl3.md',
         'docs/tecnica/cli.md',
