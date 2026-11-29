@@ -21,7 +21,8 @@ final class LinhaDeConteudo
 
         return '<li class="pbl-lc' . ($sel === '' ? ' pbl-lc-sem-sel' : '') . '">' . $sel
             . LinhaDeConteudo::icone($d)
-            . '<div class="pbl-lc-titulo"><a class="pbl-lc-link" title="' . $t . '" href="' . Pagina::h($d->href) . '">' . $t . '</a>' . self::meta($d) . '</div>'
+            . '<div class="pbl-lc-titulo"><a class="pbl-lc-link" title="' . $t . '" href="' . Pagina::h($d->href) . '">' . $t . '</a>' . self::sub($d) . '</div>'
+            . self::meta($d)
             . self::acoes($d, $acoes) . '</li>';
     }
 
@@ -30,24 +31,48 @@ final class LinhaDeConteudo
         return IconesDeClasse::marca($d->classe, $d->nomeDaClasse);
     }
 
+    /** Linha de detalhes sob o título (quantos filhos, extras da tela): em qualquer largura fica na coluna do título. */
+    private static function sub(DadosDaLinha $d): string
+    {
+        $s = '';
+        foreach ($d->extras as $e) {
+            $s .= '<span class="pbl-lc-extra">' . Pagina::h($e) . '</span>';
+        }
+        if ($d->filhos > 0) {
+            $s .= '<span class="pbl-lc-filhos">' . $d->filhos . ($d->filhos === 1 ? ' filho' : ' filhos') . '</span>';
+        }
+
+        return $s === '' ? '' : '<p class="pbl-lc-sub">' . $s . '</p>';
+    }
+
+    /**
+     * Tipo, situação e data. No celular formam uma linha sob o título; no desktop (1024 px ou mais) cada um vira uma coluna da
+     * "tabela" (o CSS põe cada filho na sua coluna, ver `cabecalho()`).
+     */
     private static function meta(DadosDaLinha $d): string
     {
         $m = '<span class="pbl-lc-classe">' . Pagina::h($d->nomeDaClasse) . '</span>';
         if ($d->selo !== '') {
             $m .= '<span class="pbl-lc-selo">' . $d->selo . '</span>';
         }
-        foreach ($d->extras as $e) {
-            $m .= '<span class="pbl-lc-extra">' . Pagina::h($e) . '</span>';
-        }
         if ($d->dataIso !== '') {
             $m .= '<time class="pbl-lc-data" datetime="' . Pagina::h($d->dataIso) . '" title="' . Pagina::h($d->rotuloDaData . ' ' . $d->dataCompleta) . '">'
                 . '<span aria-hidden="true">' . Pagina::h($d->dataCurta) . '</span><span class="visually-hidden">' . Pagina::h($d->rotuloDaData . ' ' . $d->dataCompleta) . '</span></time>';
         }
-        if ($d->filhos > 0) {
-            $m .= '<span class="pbl-lc-filhos">' . $d->filhos . ($d->filhos === 1 ? ' filho' : ' filhos') . '</span>';
-        }
 
         return '<p class="pbl-lc-meta">' . $m . '</p>';
+    }
+
+    /**
+     * Cabeçalho das colunas da lista, só visível no desktop (no celular as linhas são cartões e o cabeçalho some). É decorativo
+     * (`aria-hidden`): quem usa leitor de tela já recebe tipo, situação e data em cada linha. `$comSelecao`: a lista tem caixas de lote.
+     */
+    public static function cabecalho(bool $comSelecao, string $rotuloDaData = 'Atualizado'): string
+    {
+        return '<li class="pbl-lc-cabecalho' . ($comSelecao ? '' : ' pbl-lc-sem-sel') . '" aria-hidden="true">'
+            . ($comSelecao ? '<span class="pbl-lc-c-sel"></span>' : '') . '<span class="pbl-lc-c-icone"></span>'
+            . '<span class="pbl-lc-c-titulo">Título</span><span class="pbl-lc-c-tipo">Tipo</span><span class="pbl-lc-c-situacao">Situação</span>'
+            . '<span class="pbl-lc-c-data">' . Pagina::h($rotuloDaData) . '</span><span class="pbl-lc-c-acoes">Ações</span></li>';
     }
 
     /** @param list<AcaoDeLinha> $acoes */
