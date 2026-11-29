@@ -8,6 +8,7 @@ Enquanto a versão for `0.x`, o projeto ainda não promete estabilidade: mudanç
 
 
 ### Adicionado
+- **Seletor de site no painel:** com mais de um site na instalação (por exemplo o manual), o menu ganha "Site em uso" e as telas de Configurações, Domínios, Peles, Redirecionamentos e Menu seguem o site escolhido. O seletor mantém a tela atual ao trocar; a escolha fica lembrada num cookie sob `/_pbl` (só o número do site) para as telas sem site na URL. Com um site só, nada muda.
 - **Capturas de tela do manual:** novo `manual/capturas-executar.mjs` tira as telas do painel numa instalação de demonstração (contas fictícias) e o manual passa a mostrar imagens reais no lugar dos quadros de texto. Passo a passo em `docs/tecnica/manual.md`. A prévia de demonstração deixa de avisar por causa do remetente de e-mail.
 
 

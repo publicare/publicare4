@@ -85,10 +85,11 @@ trait AdminAuxiliar
     /**
      * @param array<string, mixed> $campos
      * @param array<string, string> $cabecalhos
+     * @param array<string, string> $outrosCookies
      */
-    private function req(string $metodo, string $caminho, ?string $token = null, array $campos = [], array $cabecalhos = []): Response
+    private function req(string $metodo, string $caminho, ?string $token = null, array $campos = [], array $cabecalhos = [], array $outrosCookies = []): Response
     {
-        $cookies = $token === null ? [] : ['__Host-pbl4' => $token];
+        $cookies = ($token === null ? [] : ['__Host-pbl4' => $token]) + $outrosCookies;
         $r = Request::create('https://www.exemplo.org' . $caminho, $metodo, $campos, $cookies, [], ['REMOTE_ADDR' => '198.51.100.7'] + $cabecalhos);
 
         return (new Aplicacao($this->caminhos))->tratar($r);
