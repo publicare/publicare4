@@ -155,7 +155,11 @@ final class Painel
         return !TelasDeSenhaProvisoria::atende(rtrim($requisicao->getPathInfo(), '/'), $requisicao->getMethod());
     }
 
-    /** Contador de pendências e links de revisão da barra; uma falha aqui nunca derruba a tela. @return array{id: int, pelaUrl: bool}|null o site do menu */
+    /**
+     * Contador de pendências e links de revisão da barra e o site do menu; uma falha aqui nunca derruba a tela.
+     *
+     * @return array{id: int, pelaUrl: bool}|null o site do menu
+     */
     private function prepararBarra(SessaoAtiva $sessao, Request $requisicao): ?array
     {
         $escolhido = null;
