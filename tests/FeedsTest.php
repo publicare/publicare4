@@ -242,9 +242,105 @@ final class FeedsTest extends TestCase
         $this->caminhos->feed($this->site->id, '../x');
     }
 
+    private function arquivoDeSaida(string $nome, string $secao = 'avisos'): string
+    {
+        $arquivo = $this->caminhos->feed($this->site->id, $secao, $nome);
+        self::assertFileExists($arquivo, $nome);
+
+        return (string) file_get_contents($arquivo);
+    }
+
+    public function testSaidasExtrasAtomJsonCsvEXml(): void
+    {
+        $this->noticia('Primeira & "melhor" <b>', 'primeira', ['resumo' => 'Resumo <com> & marcas'], 'publicado', '2026-10-01 10:00:00');
+        $this->noticia('=SOMA(A1)', 'formula', ['resumo' => 'Linha, com "aspas"'], 'publicado', '2026-09-01 10:00:00');
+        $this->s->publicador->publicarSite($this->site);
+
+        $a = $this->xml($this->arquivoDeSaida('feed.atom'));
+        self::assertSame('http://www.w3.org/2005/Atom', $a->getNamespaces()[''] ?? '');
+        self::assertSame('Avisos - Meu Site', (string) $a->title);
+        self::assertSame('https://www.exemplo.org/avisos/feed.atom', (string) $a->id);
+        self::assertCount(2, $a->entry);
+        self::assertSame('Primeira & "melhor" <b>', (string) $a->entry[0]->title);
+        self::assertSame('2026-10-01T10:00:00+00:00', (string) $a->entry[0]->updated);
+        self::assertSame('Resumo <com> & marcas', (string) $a->entry[0]->summary);
+
+        $j = json_decode($this->arquivoDeSaida('feed.json'), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame('https://jsonfeed.org/version/1.1', $j['version']);
+        self::assertSame('https://www.exemplo.org/avisos/feed.json', $j['feed_url']);
+        self::assertCount(2, $j['items']);
+        self::assertSame('https://www.exemplo.org/primeira', $j['items'][0]['url']);
+        self::assertSame('Primeira & "melhor" <b>', $j['items'][0]['title']);
+
+        $linhas = array_map('str_getcsv', explode("\r\n", rtrim($this->arquivoDeSaida('conteudo.csv'), "\r\n")));
+        self::assertSame(['id', 'titulo', 'url', 'data', 'resumo', 'imagem'], $linhas[0]);
+        self::assertSame('https://www.exemplo.org/primeira', $linhas[1][2]);
+        self::assertSame("'=SOMA(A1)", $linhas[2][1], 'fórmula neutralizada');
+        self::assertSame('Linha, com "aspas"', $linhas[2][4]);
+
+        $x = $this->xml($this->arquivoDeSaida('conteudo.xml'));
+        self::assertCount(2, $x->item);
+        self::assertSame('https://www.exemplo.org/primeira', (string) $x->item[0]->url);
+        self::assertSame('Primeira & "melhor" <b>', (string) $x->item[0]->titulo);
+    }
+
+    public function testSaidasExtrasSaoServidasComOTipoCerto(): void
+    {
+        $this->noticia('Uma', 'uma');
+        $this->s->publicador->publicarSite($this->site);
+        $app = new \Pbl\Aplicacao($this->caminhos);
+        $pedir = static fn (string $caminho): \Symfony\Component\HttpFoundation\Response => $app->tratar(\Symfony\Component\HttpFoundation\Request::create('https://www.exemplo.org' . $caminho, 'GET'));
+        foreach (['feed.atom' => 'application/atom+xml', 'feed.json' => 'application/feed+json', 'conteudo.csv' => 'text/csv', 'conteudo.xml' => 'application/xml'] as $nome => $tipo) {
+            $r = $pedir('/avisos/' . $nome);
+            self::assertSame(200, $r->getStatusCode(), $nome);
+            self::assertStringStartsWith($tipo, (string) $r->headers->get('Content-Type'), $nome);
+            self::assertSame('nosniff', $r->headers->get('X-Content-Type-Options'));
+            self::assertSame(200, $pedir('/' . $nome)->getStatusCode(), 'raiz: ' . $nome);
+            self::assertSame(404, $pedir('/uma/' . $nome)->getStatusCode());
+        }
+        self::assertSame(404, $pedir('/avisos/feed.php')->getStatusCode());
+    }
+
+    public function testDesligarSaidasExtrasMantemORss(): void
+    {
+        $this->noticia('Uma', 'uma');
+        $this->s->publicador->publicarSite($this->site);
+        self::assertFileExists($this->caminhos->feed($this->site->id, 'avisos', 'feed.json'));
+
+        $this->s->configs->definir($this->site->id, ['saidas_extras' => '0']);
+        $this->s->publicador->publicarSite($this->site);
+        self::assertFileExists($this->caminhos->feed($this->site->id, 'avisos'));
+        foreach (['feed.atom', 'feed.json', 'conteudo.csv', 'conteudo.xml'] as $nome) {
+            self::assertFileDoesNotExist($this->caminhos->feed($this->site->id, 'avisos', $nome), $nome);
+        }
+
+        $this->s->configs->definir($this->site->id, ['saidas_extras' => '1', 'rss_ligado' => '0']);
+        $this->s->publicador->publicarSite($this->site);
+        self::assertFileDoesNotExist($this->caminhos->feed($this->site->id, 'avisos', 'feed.json'), 'sem RSS ligado, nada sai');
+    }
+
+    public function testSecaoDespublicadaPerdeAsSaidasExtras(): void
+    {
+        $this->noticia('Uma', 'uma');
+        $this->s->publicador->publicarSite($this->site);
+        self::assertFileExists($this->caminhos->feed($this->site->id, 'avisos', 'conteudo.csv'));
+        $this->s->objetos->atualizar($this->secao->id, ['status' => 'privado']);
+        $this->s->publicador->publicarSite($this->site);
+        foreach (\Pbl\Publicacao\Feeds::ARQUIVOS as $nome) {
+            self::assertFileDoesNotExist($this->caminhos->feed($this->site->id, 'avisos', $nome), $nome);
+        }
+    }
+
+    public function testNomeDeArquivoDeSaidaInvalidoEhRecusado(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->caminhos->feed($this->site->id, 'avisos', 'feed.php');
+    }
+
     public function testConfiguracoesTemPadraoELimites(): void
     {
         self::assertTrue(\Pbl\Conteudo\ConfigDoSite::padrao('rss_ligado'));
+        self::assertTrue(\Pbl\Conteudo\ConfigDoSite::padrao('saidas_extras'));
         self::assertSame(20, \Pbl\Conteudo\ConfigDoSite::padrao('rss_itens'));
         $this->expectException(\InvalidArgumentException::class);
         \Pbl\Conteudo\ConfigDoSite::normalizar('rss_itens', '101');
