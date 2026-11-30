@@ -7,6 +7,8 @@
 //   /latest.json, /latest.json.sig            -> assets da última release ESTÁVEL
 //   /latest-beta.json, /latest-beta.json.sig  -> assets da última PRÉ-LANÇAMENTO publicada
 //   /pacotes/pbl4-<versão>.zip                -> asset da release v<versão>
+//   /galeria/catalogo.json, /galeria/catalogo.json.sig -> assets da release fixa `galeria` (catálogo assinado de peles)
+//   /galeria/<id>-<versão>.zip                -> pacote de pele da mesma release
 //   /instalar.php, /instalar.sh               -> instaladores da última release ESTÁVEL (servidos como text/plain: nunca executados aqui)
 
 const NOME_PACOTE = /^pbl4-(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.zip$/;
@@ -16,6 +18,8 @@ const CANAIS = {
   '/latest-beta.json': 'beta',
   '/latest-beta.json.sig': 'beta',
 };
+const PACOTE_DE_PELE = /^[a-z0-9_-]{1,50}-[0-9][0-9A-Za-z.-]{0,29}\.zip$/;
+const GALERIA = ['/galeria/catalogo.json', '/galeria/catalogo.json.sig'];
 const INSTALADORES = ['/instalar.php', '/instalar.sh'];
 const PADRAO_REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 
@@ -72,6 +76,15 @@ export default {
         alvo = `${base}/download/${tag}/${arquivo}`;
       }
       return origem(alvo, segundos, manifesto, arquivo.endsWith('.json') ? 'application/json' : 'text/plain');
+    }
+    if (GALERIA.includes(caminho)) {
+      const arquivo = caminho.slice('/galeria/'.length);
+      return origem(`${base}/download/galeria/${arquivo}`, segundos, manifesto, arquivo.endsWith('.json') ? 'application/json' : 'text/plain');
+    }
+    if (caminho.startsWith('/galeria/')) {
+      const arquivo = caminho.slice('/galeria/'.length);
+      if (!PACOTE_DE_PELE.test(arquivo)) return resposta('Não encontrado', 404);
+      return origem(`${base}/download/galeria/${arquivo}`, segundos, manifesto, 'application/zip');
     }
     if (INSTALADORES.includes(caminho)) {
       // text/plain + nosniff: o navegador mostra/baixa o arquivo, e o Worker nunca o interpreta. O SHA-256 vem no latest.json assinado.

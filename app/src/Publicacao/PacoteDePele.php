@@ -314,6 +314,7 @@ final class PacoteDePele
             'id' => is_string($atual['id'] ?? null) ? $atual['id'] : $pele,
             'nome' => is_string($atual['nome'] ?? null) ? $atual['nome'] : $pele,
             'versao' => is_string($atual['versao'] ?? null) ? $atual['versao'] : '1.0.0',
+            'descricao' => is_string($atual['descricao'] ?? null) ? $atual['descricao'] : '',
             'autor' => is_string($atual['autor'] ?? null) ? $atual['autor'] : '',
             'licenca' => is_string($atual['licenca'] ?? null) ? $atual['licenca'] : '',
             'pbl_minimo' => Versao::ATUAL,
