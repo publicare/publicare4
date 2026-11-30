@@ -6,12 +6,14 @@ namespace Pbl\Galeria;
 
 use Pbl\Atualizacao\Assinatura;
 use Pbl\Atualizacao\Baixador;
+use Pbl\Atualizacao\BaixadorHttps;
 use Pbl\Atualizacao\ChavesLocais;
 use Pbl\Atualizacao\Chaves;
 use Pbl\Atualizacao\Configuracao;
 use Pbl\Atualizacao\ErroDeAtualizacao;
 use Pbl\Caminhos;
 use Pbl\Publicacao\PacoteDePele;
+use Pbl\Versao;
 
 /**
  * A galeria de peles vista da instalação (ADR 0048): baixa o `catalogo.json` e a assinatura (`.sig`, a mesma chave de uso que assina
@@ -22,6 +24,20 @@ use Pbl\Publicacao\PacoteDePele;
  */
 final class ClienteDaGaleria
 {
+    /** Só os testes: troca o baixador HTTPS por um falso. */
+    public static ?\Closure $baixadorParaTestes = null;
+
+    /** @var list<string>|null só os testes: as chaves públicas em que se confia no lugar das da instalação */
+    public static ?array $chavesParaTestes = null;
+
+    /** O cliente de produção: baixador HTTPS e as chaves da instalação. */
+    public static function padrao(Caminhos $caminhos, PacoteDePele $pacote): self
+    {
+        $baixador = self::$baixadorParaTestes !== null ? (self::$baixadorParaTestes)() : new BaixadorHttps('PBL4/' . Versao::ATUAL);
+
+        return new self($caminhos, $baixador, $pacote, self::$chavesParaTestes);
+    }
+
     /**
      * @param list<string>|null $chaves chaves em que se confia (padrão: as da instalação); os testes passam as suas
      */
