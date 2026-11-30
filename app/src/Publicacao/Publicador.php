@@ -70,9 +70,22 @@ final class Publicador
         if ($this->feeds === null) {
             return false;
         }
-        $arquivo = $this->caminhos->feed($site->id, $objeto->urlAmigavel);
+        // As saídas extras (Atom, JSON Feed, CSV, XML) vão e vêm junto com o RSS; só o RSS decide se a página precisa ser refeita.
+        $principal = false;
+        foreach (Feeds::ARQUIVOS as $nome) {
+            $r = $this->publicarArquivoDeFeed($site, $objeto, $nome);
+            $principal = $nome === 'feed.xml' ? $r : $principal;
+        }
+
+        return $principal;
+    }
+
+    private function publicarArquivoDeFeed(Site $site, Objeto $objeto, string $nome): bool
+    {
+        \assert($this->feeds !== null);
+        $arquivo = $this->caminhos->feed($site->id, $objeto->urlAmigavel, $nome);
         $existia = is_file($arquivo);
-        $xml = $this->feeds->gerar($site, $objeto);
+        $xml = $this->feeds->gerarArquivo($site, $objeto, $nome);
         if ($xml === null) {
             foreach ([$arquivo, $arquivo . '.expira'] as $caminho) {
                 if (is_file($caminho)) {
@@ -367,7 +380,7 @@ final class Publicador
             if (!$f instanceof \SplFileInfo) {
                 continue;
             }
-            if ($f->getFilename() === 'feed.xml') {
+            if (in_array($f->getFilename(), Feeds::ARQUIVOS, true)) {
                 // O feed vive na pasta da seção: sem página publicada naquele endereço, não há feed.
                 $secao = substr(dirname($f->getPathname()), strlen($pasta) + 1);
                 if (!isset($publicadas[$secao])) {
@@ -404,8 +417,10 @@ final class Publicador
     {
         $arquivo = $this->caminhos->pagina($site->id, $objeto->urlAmigavel);
         $alvos = [$arquivo, $arquivo . '.expira'];
-        $feed = $this->caminhos->feed($site->id, $objeto->urlAmigavel);
-        array_push($alvos, $feed, $feed . '.expira');
+        foreach (Feeds::ARQUIVOS as $nome) {
+            $feed = $this->caminhos->feed($site->id, $objeto->urlAmigavel, $nome);
+            array_push($alvos, $feed, $feed . '.expira');
+        }
         foreach ($alvos as $caminho) {
             if (is_file($caminho) || is_link($caminho)) {
                 unlink($caminho);

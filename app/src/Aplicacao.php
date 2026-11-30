@@ -19,6 +19,7 @@ use Pbl\Conteudo\Site;
 use Pbl\Instalacao\InstaladorWeb;
 use Pbl\Instalacao\PaginaNaoInstalado;
 use Pbl\Previa\ModoPrevia;
+use Pbl\Publicacao\Feeds;
 use Pbl\Publicacao\PaginasDinamicas;
 use Pbl\Publicacao\SitemapERobots;
 use Symfony\Component\HttpFoundation\Exception\SuspiciousOperationException;
@@ -201,23 +202,24 @@ final class Aplicacao
         return new Response((string) file_get_contents($arquivo), Response::HTTP_OK, $cabecalhos);
     }
 
-    /** `<seção>/feed.xml` (ou `feed.xml` na raiz): o RSS estático gravado na publicação; sem arquivo (ou vencido), segue o 404 normal. */
+    /** `<seção>/feed.xml`, `feed.atom`, `feed.json`, `conteudo.csv` e `conteudo.xml` (ou o nome na raiz): os arquivos estáticos gravados na publicação; sem arquivo (ou vencido), segue o 404 normal. */
     private function feed(Site $site, string $url): ?Response
     {
-        if ($url !== 'feed.xml' && !str_ends_with($url, '/feed.xml')) {
+        $nome = basename($url);
+        if (!isset(Feeds::TIPOS[$nome])) {
             return null;
         }
-        $secao = $url === 'feed.xml' ? '' : substr($url, 0, -9);
+        $secao = $url === $nome ? '' : substr($url, 0, -(strlen($nome) + 1));
         if (!Caminhos::urlValida($secao)) {
             return null;
         }
-        $arquivo = $this->caminhos->feed($site->id, $secao);
+        $arquivo = $this->caminhos->feed($site->id, $secao, $nome);
         if (!is_file($arquivo) || (is_file($arquivo . '.expira') && trim((string) file_get_contents($arquivo . '.expira')) < gmdate('c'))) {
             return null;
         }
 
         return new Response((string) file_get_contents($arquivo), Response::HTTP_OK, [
-            'Content-Type' => 'application/rss+xml; charset=utf-8', 'Cache-Control' => 'public, max-age=900', 'X-Content-Type-Options' => 'nosniff',
+            'Content-Type' => Feeds::TIPOS[$nome], 'Cache-Control' => 'public, max-age=900', 'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 

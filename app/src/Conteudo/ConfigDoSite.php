@@ -55,6 +55,7 @@ final class ConfigDoSite
             'itens_por_pagina' => ['tipo' => self::INTEIRO, 'padrao' => 10, 'rotulo' => 'Itens por página nas listagens', 'ajuda' => 'De 1 a 50.', 'min' => 1, 'max' => 50],
             'menu_profundidade' => ['tipo' => self::INTEIRO, 'padrao' => 0, 'rotulo' => 'Profundidade do menu', 'ajuda' => 'De 1 a 5. Com 0, vale o teto global (PBL_MENU_PROFUNDIDADE).', 'min' => 0, 'max' => 5],
             'rss_ligado' => ['tipo' => self::BOOLEANO, 'padrao' => true, 'rotulo' => 'Feeds RSS ligados', 'ajuda' => 'Gera o feed.xml (RSS 2.0) da página inicial e de cada seção com conteúdo publicado. Exige domínio principal. Desligado, os feeds saem do ar.'],
+            'saidas_extras' => ['tipo' => self::BOOLEANO, 'padrao' => true, 'rotulo' => 'Saídas extras (Atom, JSON, CSV, XML)', 'ajuda' => 'Junto do RSS, gera feed.atom, feed.json (JSON Feed), conteudo.csv e conteudo.xml com os mesmos itens. Só vale com os feeds ligados.'],
             'rss_itens' => ['tipo' => self::INTEIRO, 'padrao' => 20, 'rotulo' => 'Itens por feed RSS', 'ajuda' => 'Quantos itens mais recentes cada feed traz; de 1 a 100.', 'min' => 1, 'max' => 100],
             'manual_url' => ['tipo' => self::URL_HTTPS, 'padrao' => self::MANUAL_URL_PADRAO, 'rotulo' => 'Endereço do manual', 'ajuda' => 'Para onde o link Ajuda do painel leva. Vazio: ' . self::MANUAL_URL_PADRAO, 'max' => 200],
             'robots_indexar' => ['tipo' => self::BOOLEANO, 'padrao' => true, 'rotulo' => 'Permitir indexação por buscadores', 'ajuda' => 'Desmarcado, as páginas saem com "noindex".'],

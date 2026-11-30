@@ -6,6 +6,9 @@ Enquanto a versão for `0.x`, o projeto ainda não promete estabilidade: mudanç
 
 ## [Não lançado]
 
+### Adicionado
+- **Saídas extras de conteúdo ([ADR 0047](docs/adr/0047-saidas-extras-de-conteudo.md)):** junto do `feed.xml` (RSS), cada seção e o site passam a ter `feed.atom` (Atom 1.0), `feed.json` (JSON Feed 1.1), `conteudo.csv` e `conteudo.xml`, com os mesmos itens (publicados e vigentes, até `rss_itens`). São arquivos estáticos gravados na publicação, servidos com o tipo certo. Configuração por site "Saídas extras" (ligada por padrão, depende dos feeds ligados). O CSV neutraliza células que parecem fórmula. Nos modelos: `#feed_atom_url`, `#feed_json_url`, `#feed_csv_url` e `#feed_xml_url`.
+
 ### Alterado
 - **Dependências:** `doctrine/dbal` 4.5.1 → 4.6.0 e `phpstan/phpstan` 2.3.5 → 2.3.7 (substitui o PR automático do Dependabot, conferido nos quatro bancos).
 
