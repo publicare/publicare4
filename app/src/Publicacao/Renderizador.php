@@ -111,6 +111,10 @@ final class Renderizador
         $contexto['migalhas'] = $this->aparencia->migalhas($objeto, $inicio);
         // `#feed_url`: feed RSS desta página (se for seção com itens); `#feed_site_url`: o do site. Vazios se não existem.
         $contexto['feed_url'] = $this->feeds?->url($site, $objeto) ?? '';
+        foreach (['atom' => 'feed.atom', 'json' => 'feed.json', 'csv' => 'conteudo.csv', 'xml' => 'conteudo.xml'] as $chave => $arquivo) {
+            // Sem nova consulta: o endereço é o do RSS com outro nome de arquivo, e só existe com as saídas extras ligadas.
+            $contexto['feed_' . $chave . '_url'] = $contexto['feed_url'] !== '' && $this->feeds?->extrasLigados($site) === true ? substr((string) $contexto['feed_url'], 0, -8) . $arquivo : '';
+        }
         $contexto['feed_site_url'] = $site->objetoRaizId === $objeto->id ? $contexto['feed_url'] : ($this->feeds?->urlDaRaiz($site) ?? '');
         $contexto['feed_titulo'] = $objeto->titulo;
 

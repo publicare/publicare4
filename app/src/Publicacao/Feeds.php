@@ -24,6 +24,18 @@ final class Feeds
 {
     public const MAX_DESCRICAO = 300;
 
+    /** Arquivos de saída de uma seção, na pasta dela (ADR 0047): o RSS de sempre e as saídas extras. */
+    public const ARQUIVOS = ['feed.xml', 'feed.atom', 'feed.json', 'conteudo.csv', 'conteudo.xml'];
+
+    /** `Content-Type` de cada arquivo de saída. */
+    public const TIPOS = [
+        'feed.xml' => 'application/rss+xml; charset=utf-8',
+        'feed.atom' => 'application/atom+xml; charset=utf-8',
+        'feed.json' => 'application/feed+json; charset=utf-8',
+        'conteudo.csv' => 'text/csv; charset=utf-8',
+        'conteudo.xml' => 'application/xml; charset=utf-8',
+    ];
+
     public function __construct(
         private readonly ObjetoRepositorio $objetos,
         private readonly ConfigDoSiteRepositorio $configs,
@@ -118,6 +130,222 @@ final class Feeds
         $xml = $doc->saveXML();
 
         return $xml === false ? null : $xml;
+    }
+
+    /** Endereço absoluto de um arquivo de saída (`ARQUIVOS`) da seção; null nas mesmas condições de `url` ou se o formato está desligado. */
+    public function urlDoArquivo(Site $site, Objeto $conteiner, string $arquivo): ?string
+    {
+        if ($arquivo === 'feed.xml') {
+            return $this->url($site, $conteiner);
+        }
+        $base = $this->enderecos->base($site->id);
+        if (!isset(self::TIPOS[$arquivo]) || $base === '' || !$this->extrasLigados($site) || $this->itens($site, $conteiner, 1) === []) {
+            return null;
+        }
+
+        return $base . '/' . ($conteiner->urlAmigavel === '' ? '' : $conteiner->urlAmigavel . '/') . $arquivo;
+    }
+
+    /** As saídas extras (Atom, JSON Feed, CSV, XML) estão ligadas? Dependem do RSS ligado e da opção `saidas_extras`. */
+    public function extrasLigados(Site $site): bool
+    {
+        return $this->ligado($site) && $this->configs->valor($site->id, 'saidas_extras') !== false;
+    }
+
+    /** O conteúdo de um arquivo de saída da seção, ou null (desligado, sem domínio principal ou sem itens). */
+    public function gerarArquivo(Site $site, Objeto $conteiner, string $arquivo): ?string
+    {
+        if ($arquivo === 'feed.xml') {
+            return $this->gerar($site, $conteiner);
+        }
+        if (!isset(self::TIPOS[$arquivo]) || !$this->extrasLigados($site)) {
+            return null;
+        }
+        $c = $this->colecao($site, $conteiner);
+        if ($c === null) {
+            return null;
+        }
+
+        return match ($arquivo) {
+            'feed.atom' => $this->atom($c),
+            'feed.json' => $this->jsonFeed($c),
+            'conteudo.csv' => $this->csv($c),
+            default => $this->xmlSimples($c),
+        };
+    }
+
+    /**
+     * Os dados comuns às saídas extras, já em texto puro e com endereço absoluto.
+     *
+     * @return array{base: string, titulo: string, descricao: string, idioma: string, home: string, itens: list<array{id: int, titulo: string, url: string, data: \DateTimeImmutable, resumo: string, imagem: string}>, atualizado: \DateTimeImmutable, conteiner: Objeto}|null
+     */
+    private function colecao(Site $site, Objeto $conteiner): ?array
+    {
+        $base = $this->enderecos->base($site->id);
+        if ($base === '') {
+            return null;
+        }
+        $itens = $this->itens($site, $conteiner, $this->limite($site));
+        if ($itens === []) {
+            return null;
+        }
+        $idioma = $this->configs->valor($site->id, 'idioma');
+        $nome = $this->texto($this->configs->valor($site->id, 'nome')) ?: $site->nome;
+        $ehRaiz = $site->objetoRaizId === $conteiner->id;
+        $descricao = $this->texto($conteiner->dados['resumo'] ?? '')
+            ?: ($this->texto($conteiner->descricao) ?: ($ehRaiz ? $this->texto($this->configs->valor($site->id, 'descricao')) : ''));
+        $lista = [];
+        foreach ($itens as $par) {
+            $o = $par['objeto'];
+            $enclosure = $this->enclosure($site, $o, $base);
+            $lista[] = [
+                'id' => $o->id,
+                'titulo' => $this->texto($o->titulo),
+                'url' => $base . '/' . $o->urlAmigavel,
+                'data' => $this->data($par['data']),
+                'resumo' => $this->resumo($o),
+                'imagem' => $enclosure !== null ? $enclosure['url'] : '',
+            ];
+        }
+
+        return [
+            'base' => $base,
+            'titulo' => $ehRaiz ? $nome : $this->texto($conteiner->titulo) . ' - ' . $nome,
+            'descricao' => $descricao,
+            'idioma' => is_string($idioma) && $idioma !== '' ? $idioma : 'pt-BR',
+            'home' => $base . '/' . $conteiner->urlAmigavel,
+            'itens' => $lista,
+            'atualizado' => $lista[0]['data'],
+            'conteiner' => $conteiner,
+        ];
+    }
+
+    /** @param array<string, mixed> $c */
+    private function atom(array $c): ?string
+    {
+        $doc = new \DOMDocument('1.0', 'UTF-8');
+        $doc->formatOutput = true;
+        $feed = $doc->createElementNS('http://www.w3.org/2005/Atom', 'feed');
+        $feed->setAttribute('xml:lang', $c['idioma']);
+        $doc->appendChild($feed);
+        $proprio = $this->endereco($c, 'feed.atom');
+        $this->no($doc, $feed, 'id', $proprio);
+        $this->no($doc, $feed, 'title', $c['titulo']);
+        if ($c['descricao'] !== '') {
+            $this->no($doc, $feed, 'subtitle', $c['descricao']);
+        }
+        $this->no($doc, $feed, 'updated', $c['atualizado']->format(\DATE_ATOM));
+        foreach ([['alternate', $c['home'], 'text/html'], ['self', $proprio, 'application/atom+xml']] as [$rel, $href, $tipo]) {
+            $l = $doc->createElement('link');
+            $l->setAttribute('rel', $rel);
+            $l->setAttribute('type', $tipo);
+            $l->setAttribute('href', $this->limpar($href));
+            $feed->appendChild($l);
+        }
+        foreach ($c['itens'] as $i) {
+            $e = $doc->createElement('entry');
+            $this->no($doc, $e, 'id', $i['url']);
+            $this->no($doc, $e, 'title', $i['titulo']);
+            $l = $doc->createElement('link');
+            $l->setAttribute('rel', 'alternate');
+            $l->setAttribute('href', $this->limpar($i['url']));
+            $e->appendChild($l);
+            $this->no($doc, $e, 'updated', $i['data']->format(\DATE_ATOM));
+            if ($i['resumo'] !== '') {
+                $this->no($doc, $e, 'summary', $i['resumo'])->setAttribute('type', 'text');
+            }
+            if ($i['imagem'] !== '') {
+                $l = $doc->createElement('link');
+                $l->setAttribute('rel', 'enclosure');
+                $l->setAttribute('href', $this->limpar($i['imagem']));
+                $e->appendChild($l);
+            }
+            $feed->appendChild($e);
+        }
+        $xml = $doc->saveXML();
+
+        return $xml === false ? null : $xml;
+    }
+
+    /** JSON Feed 1.1 (https://jsonfeed.org). O `json_encode` cuida do escape. @param array<string, mixed> $c */
+    private function jsonFeed(array $c): ?string
+    {
+        $itens = [];
+        foreach ($c['itens'] as $i) {
+            $item = ['id' => $i['url'], 'url' => $i['url'], 'title' => $i['titulo'], 'date_published' => $i['data']->format(\DATE_ATOM)];
+            if ($i['resumo'] !== '') {
+                $item['summary'] = $i['resumo'];
+            }
+            if ($i['imagem'] !== '') {
+                $item['image'] = $i['imagem'];
+            }
+            $itens[] = $item;
+        }
+        $json = json_encode([
+            'version' => 'https://jsonfeed.org/version/1.1',
+            'title' => $c['titulo'],
+            'home_page_url' => $c['home'],
+            'feed_url' => $this->endereco($c, 'feed.json'),
+            'language' => $c['idioma'],
+        ] + ($c['descricao'] !== '' ? ['description' => $c['descricao']] : []) + ['items' => $itens], \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_PRETTY_PRINT | \JSON_INVALID_UTF8_SUBSTITUTE);
+
+        return $json === false ? null : $json . "\n";
+    }
+
+    /** CSV com cabeçalho; célula que começaria com `=`, `+`, `-`, `@`, tab ou CR leva um apóstrofo antes (injeção de fórmula em planilha). @param array<string, mixed> $c */
+    private function csv(array $c): ?string
+    {
+        $linhas = [['id', 'titulo', 'url', 'data', 'resumo', 'imagem']];
+        foreach ($c['itens'] as $i) {
+            $linhas[] = [(string) $i['id'], $i['titulo'], $i['url'], $i['data']->format(\DATE_ATOM), $i['resumo'], $i['imagem']];
+        }
+        $saida = '';
+        foreach ($linhas as $linha) {
+            $saida .= implode(',', array_map(static function (string $v): string {
+                if ($v !== '' && strpbrk($v[0], "=+-@\t\r") !== false) {
+                    $v = "'" . $v;
+                }
+
+                return '"' . str_replace('"', '""', $v) . '"';
+            }, $linha)) . "\r\n";
+        }
+
+        return $saida;
+    }
+
+    /** XML simples (`<conteudo><item id="…">…`), montado em DOM. @param array<string, mixed> $c */
+    private function xmlSimples(array $c): ?string
+    {
+        $doc = new \DOMDocument('1.0', 'UTF-8');
+        $doc->formatOutput = true;
+        $raiz = $doc->createElement('conteudo');
+        $raiz->setAttribute('titulo', $this->limpar($c['titulo']));
+        $raiz->setAttribute('url', $this->limpar($c['home']));
+        $raiz->setAttribute('atualizado', $c['atualizado']->format(\DATE_ATOM));
+        $doc->appendChild($raiz);
+        foreach ($c['itens'] as $i) {
+            $e = $doc->createElement('item');
+            $e->setAttribute('id', (string) $i['id']);
+            $this->no($doc, $e, 'titulo', $i['titulo']);
+            $this->no($doc, $e, 'url', $i['url']);
+            $this->no($doc, $e, 'data', $i['data']->format(\DATE_ATOM));
+            if ($i['resumo'] !== '') {
+                $this->no($doc, $e, 'resumo', $i['resumo']);
+            }
+            if ($i['imagem'] !== '') {
+                $this->no($doc, $e, 'imagem', $i['imagem']);
+            }
+            $raiz->appendChild($e);
+        }
+        $xml = $doc->saveXML();
+
+        return $xml === false ? null : $xml;
+    }
+
+    /** @param array<string, mixed> $c */
+    private function endereco(array $c, string $arquivo): string
+    {
+        return $c['home'] . ($c['conteiner']->urlAmigavel === '' ? '' : '/') . $arquivo;
     }
 
     private function enderecoDoFeed(string $base, Objeto $conteiner): string

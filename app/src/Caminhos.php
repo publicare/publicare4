@@ -85,13 +85,13 @@ final class Caminhos
      * Feed RSS de uma seção (`<url>/feed.xml`; o da página inicial é `feed.xml` na raiz do site). Vive ao lado das páginas
      * `.html`, que nunca terminam em `.xml`, então não há colisão com nenhum endereço de conteúdo.
      */
-    public function feed(int $siteId, string $urlAmigavel): string
+    public function feed(int $siteId, string $urlAmigavel, string $arquivo = 'feed.xml'): string
     {
-        if (!self::urlValida($urlAmigavel)) {
+        if (!self::urlValida($urlAmigavel) || !in_array($arquivo, ['feed.xml', 'feed.atom', 'feed.json', 'conteudo.csv', 'conteudo.xml'], true)) {
             throw new \InvalidArgumentException('URL inválida');
         }
 
-        return $this->cache() . "/paginas/{$siteId}" . ($urlAmigavel === '' ? '' : '/' . $urlAmigavel) . '/feed.xml';
+        return $this->cache() . "/paginas/{$siteId}" . ($urlAmigavel === '' ? '' : '/' . $urlAmigavel) . '/' . $arquivo;
     }
 
     /** Pasta das páginas publicadas de um site. */
