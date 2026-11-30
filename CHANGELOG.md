@@ -6,6 +6,9 @@ Enquanto a versão for `0.x`, o projeto ainda não promete estabilidade: mudanç
 
 ## [Não lançado]
 
+### Alterado
+- **Worker de atualizações:** o README lista as rotas novas `/galeria/…`; elas só passam a valer depois do `wrangler deploy` (passo do dono).
+
 ### Adicionado
 - **Galeria de peles ([ADR 0048](docs/adr/0048-galeria-de-peles.md)):** em Peles, "Galeria de peles" lista as peles do catálogo oficial e instala uma com a senha e um clique. O catálogo (`catalogo.json`) é assinado com a chave de uso, o pacote é conferido por tamanho e SHA-256 e passa pela mesma validação de uma importação. Para quem publica: `bin/pbl galeria-montar` monta os pacotes e o catálogo da pasta `galeria/`, e o workflow "Galeria de peles" assina (Environment `release`) e publica; o Worker de atualizações serve em `/galeria/`.
 
