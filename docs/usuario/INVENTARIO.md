@@ -17,6 +17,7 @@ Em **Guia**, ponha o nome do arquivo em `docs/usuario/`. Para o que não é de q
 | Item | Guia | Observação |
 |---|---|---|
 | TelasDeAtualizacao | atualizar.md | |
+| TelasDeGaleria | peles-e-moldes.md | Galeria de peles assinada. |
 | TelasDeBackup | copias-de-seguranca.md | |
 | TelasDeArquivosDePele | peles-e-moldes.md | Arquivos da pele, cópia, pacote .zip. |
 | TelasDeBanco | banco-de-dados.md | |
@@ -64,6 +65,7 @@ Em **Guia**, ponha o nome do arquivo em `docs/usuario/`. Para o que não é de q
 | demo-senha | modelos-e-demo.md | |
 | dominio | dominios-e-varios-sites.md | |
 | empacotar | fora | Mantenedor: monta o pacote de uma release. |
+| galeria-montar | fora | Mantenedor: monta os pacotes e o catálogo da galeria de peles. |
 | gerar-chaves | fora | Dono do projeto: chaves de assinatura. |
 | banco-trocar | banco-de-dados.md | |
 | importar-pbl3 | fora | Migração do PBL3; está na documentação técnica. |
