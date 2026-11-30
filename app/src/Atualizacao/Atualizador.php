@@ -278,7 +278,10 @@ final class Atualizador
         $destino = $pasta . '/pbl4-' . $this->versaoAtual . '-antes-de-' . $versao . '-' . gmdate('Ymd-His') . '.sqlite';
         try {
             $instantaneo->tirar($destino);
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            if ($e->getMessage() === InstantaneoDeBanco::SEM_SQLITE) {
+                throw new ErroDeAtualizacao(InstantaneoDeBanco::SEM_SQLITE . ' A atualização não começou.');
+            }
             throw new ErroDeAtualizacao('Não foi possível copiar o banco: a atualização não começou.');
         }
         return $destino;

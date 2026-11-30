@@ -21,6 +21,8 @@ use Pbl\Caminhos;
  */
 final class InstantaneoDeBanco
 {
+    public const SEM_SQLITE = 'Falta a extensão pdo_sqlite no PHP desta linha de comando: a cópia do banco a usa mesmo com MySQL, MariaDB ou PostgreSQL. Rode com um PHP que a tenha (ex.: php8.3).';
+
     public function __construct(private readonly Caminhos $caminhos)
     {
     }
@@ -84,6 +86,9 @@ final class InstantaneoDeBanco
             \Pbl\Atualizacao\CopiaDeBanco::copiar($config->nome, $arquivoSqlite);
 
             return;
+        }
+        if (!extension_loaded('pdo_sqlite')) {
+            throw new \RuntimeException(self::SEM_SQLITE);
         }
         $origem = Conexao::abrir($config);
         @unlink($arquivoSqlite);

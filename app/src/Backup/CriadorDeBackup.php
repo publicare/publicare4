@@ -66,8 +66,8 @@ final class CriadorDeBackup
             $banco = $trabalho . '/pbl4.sqlite';
             try {
                 $instantaneo->tirar($banco);
-            } catch (\Throwable) {
-                throw new ErroDeBackup('Não foi possível copiar o banco.');
+            } catch (\Throwable $e) {
+                throw new ErroDeBackup($e->getMessage() === \Pbl\Banco\Copia\InstantaneoDeBanco::SEM_SQLITE ? \Pbl\Banco\Copia\InstantaneoDeBanco::SEM_SQLITE : 'Não foi possível copiar o banco.');
             }
             if (!CopiaDeBanco::integro($banco)) {
                 throw new ErroDeBackup('A cópia do banco não passou na checagem de integridade; nada foi gravado.');
