@@ -53,6 +53,26 @@ final class InstalarComBancoTest extends TestCase
         self::assertFalse((new Instalador($this->caminhos))->instalado());
     }
 
+    public function testEnderecoDeMetadadosEhRecusadoNoTerminal(): void
+    {
+        $t = new CommandTester(new InstalarComando($this->caminhos));
+        putenv('PBL_TESTE_SENHA_BANCO=abc');
+        self::assertSame(1, $t->execute(['--banco' => 'mysql', '--banco-host' => '169.254.169.254', '--banco-nome' => 'x', '--banco-usuario' => 'u', '--banco-senha-env' => 'PBL_TESTE_SENHA_BANCO']));
+        self::assertStringContainsString('metadados', $t->getDisplay());
+        self::assertFileDoesNotExist($this->caminhos->config() . '/banco.json');
+    }
+
+    public function testRedePrivadaPedeAConfirmacaoNoTerminal(): void
+    {
+        $t = new CommandTester(new InstalarComando($this->caminhos));
+        putenv('PBL_TESTE_SENHA_BANCO=abc');
+        $opcoes = ['--banco' => 'mysql', '--banco-host' => '10.255.255.1', '--banco-porta' => '1', '--banco-nome' => 'x', '--banco-usuario' => 'u', '--banco-senha-env' => 'PBL_TESTE_SENHA_BANCO'];
+        self::assertSame(1, $t->execute($opcoes));
+        self::assertStringContainsString('rede privada', $t->getDisplay());
+        self::assertSame(1, $t->execute($opcoes + ['--banco-aceitar-rede-privada' => true]));
+        self::assertStringNotContainsString('Se é isso mesmo, confirme', $t->getDisplay(), 'com a confirmação o erro passa a ser o da conexão');
+    }
+
     public function testBancoDesconhecidoEhRecusado(): void
     {
         $t = new CommandTester(new InstalarComando($this->caminhos));
@@ -73,7 +93,7 @@ final class InstalarComBancoTest extends TestCase
             $t = new CommandTester(new InstalarComando($this->caminhos));
             $codigo = $t->execute([
                 '--banco' => $config->driver, '--banco-host' => $config->host, '--banco-porta' => (string) $config->porta, '--banco-nome' => $config->nome,
-                '--banco-usuario' => $config->usuario, '--banco-senha-env' => 'PBL_TESTE_SENHA_BANCO', '--nome' => 'Site', '--host' => 'cli.local',
+                '--banco-usuario' => $config->usuario, '--banco-senha-env' => 'PBL_TESTE_SENHA_BANCO', '--nome' => 'Site', '--host' => 'cli.local', '--banco-aceitar-rede-privada' => true,
             ]);
 
             self::assertSame(0, $codigo, $t->getDisplay());

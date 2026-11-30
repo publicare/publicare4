@@ -47,6 +47,11 @@ final class PreVooTest extends TestCase
             foreach (['Versão do servidor', 'Codificação', 'Privilégios'] as $esperado) {
                 self::assertContains($esperado, $nomes);
             }
+            if ($this->config->driver === 'pgsql') {
+                self::assertContains('Ordenação', $nomes);
+                $ordenacao = array_values(array_filter($itens, static fn (array $i): bool => $i['item'] === 'Ordenação'))[0];
+                self::assertFalse($ordenacao['obrigatorio'], 'a ordenação só avisa: nunca impede a instalação');
+            }
         }
     }
 

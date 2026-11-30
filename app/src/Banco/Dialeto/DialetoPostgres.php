@@ -23,6 +23,7 @@ final class DialetoPostgres extends DialetoBase
             'driver' => 'pdo_pgsql', 'host' => $config->host, 'port' => $config->porta, 'dbname' => $config->nome,
             'user' => $config->usuario, 'password' => $config->segredo(), 'charset' => 'utf8',
             'sslmode' => self::SSLMODE[$config->tls],
+            'driverOptions' => [\PDO::ATTR_TIMEOUT => DialetoMysql::ESPERA_DE_CONEXAO], // desiste de conectar em 5 s
         ];
     }
 

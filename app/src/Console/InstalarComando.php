@@ -41,6 +41,7 @@ final class InstalarComando extends Command
         $this->addOption('banco-usuario', null, InputOption::VALUE_REQUIRED, 'Usuário do banco');
         $this->addOption('banco-senha-env', null, InputOption::VALUE_REQUIRED, 'Variável de ambiente com a senha do banco (sem ela, o comando pergunta)', 'PBL_BANCO_SENHA');
         $this->addOption('banco-schema', null, InputOption::VALUE_REQUIRED, 'PostgreSQL: schema');
+        $this->addOption('banco-aceitar-rede-privada', null, InputOption::VALUE_NONE, 'Confirma que o servidor do banco fica numa rede privada (10.x, 172.16-31.x, 192.168.x…)');
         $this->addOption('banco-tls', null, InputOption::VALUE_REQUIRED, 'desligado | preferir | exigir', 'desligado');
     }
 
@@ -77,7 +78,7 @@ final class InstalarComando extends Command
                 }
                 $erroDoBanco = PreparoDeBanco::preparar(
                     $this->caminhos, $banco, (string) $input->getOption('banco-host'), (string) $input->getOption('banco-porta'), (string) $input->getOption('banco-nome'),
-                    (string) $input->getOption('banco-usuario'), $senhaDoBanco, (string) $input->getOption('banco-schema'), (string) $input->getOption('banco-tls'),
+                    (string) $input->getOption('banco-usuario'), $senhaDoBanco, (string) $input->getOption('banco-schema'), (string) $input->getOption('banco-tls'), (bool) $input->getOption('banco-aceitar-rede-privada'),
                 );
                 if ($erroDoBanco !== null) {
                     throw new \RuntimeException($erroDoBanco);

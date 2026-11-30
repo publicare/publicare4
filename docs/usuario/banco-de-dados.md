@@ -55,3 +55,6 @@ Funcionam com qualquer banco. O banco vai para um arquivo SQLite dentro do pacot
 - **"Falta a extensão":** peça à hospedagem para ativar `pdo_mysql` (MySQL e MariaDB) ou `pdo_pgsql` (PostgreSQL).
 - **"Versão antiga demais":** a conferência mostra a versão mínima de cada banco.
 - **PostgreSQL sem UTF8:** crie o banco com codificação UTF8.
+- **Endereço não permitido:** o instalador recusa endereços de metadados da nuvem e de rede local do servidor. Para um servidor em rede privada (10.x, 172.16 a 31.x, 192.168.x), confirme no assistente que o servidor é da sua rede, ou use `--banco-aceitar-rede-privada` no terminal.
+- **Muitos testes de conexão:** o assistente aceita poucos testes em sequência. Espere alguns minutos.
+- **Site fora do ar por um momento:** o banco não respondeu. As páginas voltam sozinhas quando ele voltar.

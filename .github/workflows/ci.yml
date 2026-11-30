@@ -19,7 +19,7 @@ jobs:
   qa:
     name: Testes e análise estática (PHP ${{ matrix.php }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     # Bancos descartáveis para o teste de contrato de dialeto (ADR 0028 §9, D2). Credenciais de teste, só neste contêiner
     # efêmero: não são segredo. A suíte principal continua em SQLite nesta etapa.
     services:
@@ -95,8 +95,7 @@ jobs:
           PBL_BANCO_USUARIO: pbl_ci
           PBL_BANCO_SENHA: ci-descartavel
         run: vendor/bin/phpunit --group contrato-dialeto --fail-on-skipped
-      - name: Contrato de dialeto (MySQL 8.4, TLS exigido; informativo até validar no CI)
-        continue-on-error: true
+      - name: Contrato de dialeto (MySQL 8.4, TLS exigido)
         env:
           PBL_BANCO_DRIVER: mysql
           PBL_BANCO_HOST: 127.0.0.1

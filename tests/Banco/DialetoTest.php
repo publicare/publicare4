@@ -45,7 +45,7 @@ final class DialetoTest extends TestCase
 
         $m = Dialetos::porNome('mysql')->opcoesDeConexao(new ConfigBanco('mysql', 'pbl', 'h', 3307, 'u', 'p'));
         self::assertSame(['pdo_mysql', 'h', 3307, 'pbl', 'utf8mb4'], [$m['driver'], $m['host'], $m['port'], $m['dbname'], $m['charset']]);
-        self::assertArrayNotHasKey('driverOptions', $m);
+        self::assertSame(5, $m['driverOptions'][\PDO::ATTR_TIMEOUT]);
 
         $p = Dialetos::porNome('pgsql')->opcoesDeConexao(new ConfigBanco('pgsql', 'pbl', 'h', null, 'u', 'p', null, 'verificar'));
         self::assertSame(['pdo_pgsql', 5432, 'verify-full'], [$p['driver'], $p['port'], $p['sslmode']]);

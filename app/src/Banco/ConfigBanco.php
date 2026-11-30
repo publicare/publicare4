@@ -32,6 +32,7 @@ final class ConfigBanco
         string $senha = '',
         public readonly ?string $schema = null,
         public readonly string $tls = 'desligado',
+        /** Reservado (D4/D10 do ADR 0028: usuário de banco separado para migração). Hoje não muda nada: um só usuário, com DDL, faz tudo. */
         public readonly bool $modoSimples = false,
     ) {
         if (!in_array($driver, self::DRIVERS, true)) {
