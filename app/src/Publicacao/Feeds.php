@@ -19,6 +19,8 @@ use Pbl\Conteudo\Site;
  * subárvore, do mais recente ao mais antigo, até `rss_itens` (padrão 20). Só entra o que o público já vê: rascunho, agendado,
  * vencido, lixeira e `seo_nao_indexar` ficam de fora. Os endereços são absolutos, com o host do domínio principal
  * (`EnderecoDoSite`); sem domínio principal não há feed. A descrição é texto puro (resumo, senão o começo do corpo sem marcação).
+ *
+ * @phpstan-type Colecao array{base: string, titulo: string, descricao: string, idioma: string, home: string, itens: list<array{id: int, titulo: string, url: string, data: \DateTimeImmutable, resumo: string, imagem: string}>, atualizado: \DateTimeImmutable, conteiner: Objeto}
  */
 final class Feeds
 {
@@ -177,7 +179,7 @@ final class Feeds
     /**
      * Os dados comuns às saídas extras, já em texto puro e com endereço absoluto.
      *
-     * @return array{base: string, titulo: string, descricao: string, idioma: string, home: string, itens: list<array{id: int, titulo: string, url: string, data: \DateTimeImmutable, resumo: string, imagem: string}>, atualizado: \DateTimeImmutable, conteiner: Objeto}|null
+     * @return Colecao|null
      */
     private function colecao(Site $site, Objeto $conteiner): ?array
     {
@@ -220,7 +222,7 @@ final class Feeds
         ];
     }
 
-    /** @param array<string, mixed> $c */
+    /** @param Colecao $c */
     private function atom(array $c): ?string
     {
         $doc = new \DOMDocument('1.0', 'UTF-8');
@@ -267,7 +269,11 @@ final class Feeds
         return $xml === false ? null : $xml;
     }
 
-    /** JSON Feed 1.1 (https://jsonfeed.org). O `json_encode` cuida do escape. @param array<string, mixed> $c */
+    /**
+     * JSON Feed 1.1 (https://jsonfeed.org). O `json_encode` cuida do escape.
+     *
+     * @param Colecao $c
+     */
     private function jsonFeed(array $c): ?string
     {
         $itens = [];
@@ -292,8 +298,12 @@ final class Feeds
         return $json === false ? null : $json . "\n";
     }
 
-    /** CSV com cabeçalho; célula que começaria com `=`, `+`, `-`, `@`, tab ou CR leva um apóstrofo antes (injeção de fórmula em planilha). @param array<string, mixed> $c */
-    private function csv(array $c): ?string
+    /**
+     * CSV com cabeçalho; célula que começaria com `=`, `+`, `-`, `@`, tab ou CR leva um apóstrofo antes (injeção de fórmula em planilha).
+     *
+     * @param Colecao $c
+     */
+    private function csv(array $c): string
     {
         $linhas = [['id', 'titulo', 'url', 'data', 'resumo', 'imagem']];
         foreach ($c['itens'] as $i) {
@@ -313,7 +323,11 @@ final class Feeds
         return $saida;
     }
 
-    /** XML simples (`<conteudo><item id="…">…`), montado em DOM. @param array<string, mixed> $c */
+    /**
+     * XML simples (`<conteudo><item id="…">…`), montado em DOM.
+     *
+     * @param Colecao $c
+     */
     private function xmlSimples(array $c): ?string
     {
         $doc = new \DOMDocument('1.0', 'UTF-8');
@@ -342,7 +356,7 @@ final class Feeds
         return $xml === false ? null : $xml;
     }
 
-    /** @param array<string, mixed> $c */
+    /** @param Colecao $c */
     private function endereco(array $c, string $arquivo): string
     {
         return $c['home'] . ($c['conteiner']->urlAmigavel === '' ? '' : '/') . $arquivo;
