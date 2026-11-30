@@ -22,7 +22,7 @@ final class PacoteDePele
     public const MAX_DESCOMPACTADO = 40_000_000;
     public const MAX_ZIP = 20_000_000;
 
-    private const RESERVADOS = ['ativar', 'importar', 'nova'];
+    private const RESERVADOS = ['ativar', 'importar', 'nova', 'galeria'];
 
     public function __construct(
         private readonly Caminhos $caminhos,
