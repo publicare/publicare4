@@ -6,6 +6,13 @@ Enquanto a versão for `0.x`, o projeto ainda não promete estabilidade: mudanç
 
 ## [Não lançado]
 
+## [0.2.0-rc.1] - 2026-11-30
+
+> **Em resumo:** MySQL, MariaDB e PostgreSQL passam a ser suportados (além do SQLite), e a pele ganha editor completo: arquivos de apoio, cópia e pacote .zip.
+
+### Alterado
+- **Multibanco declarado:** MySQL, MariaDB e PostgreSQL deixam de ser "em teste" e entram como suportados ao lado do SQLite, com a suíte inteira rodando nos quatro no CI e uma rodada semanal nas versões mínimas. Os guias [Banco de dados](docs/usuario/banco-de-dados.md) e [técnico](docs/tecnica/banco.md) descrevem escolha na instalação, tela no painel, troca de banco e cópias de segurança.
+
 ### Adicionado
 - **Editor de peles ([ADR 0046](docs/adr/0046-editor-de-peles-arquivos-copia-pacote.md)):** em cada pele, "Arquivos (CSS, JS, imagens)" lista, envia, apaga e edita os arquivos de apoio (CSS e JS num editor, com "trocar pela versão anterior"); "Copiar como pele nova" cria uma pele sua a partir de outra; "Exportar pacote (.zip)" e "Importar" levam uma pele para outro site (pacote conferido antes de entrar, sem executáveis, nunca troca uma pele existente). Tudo exige a senha e fica na auditoria.
 

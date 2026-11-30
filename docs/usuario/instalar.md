@@ -18,7 +18,7 @@ O jeito mais simples: **baixe o `instalar.php`, envie para a pasta do seu site e
 - Poder **enviar arquivos** (FTP ou gerenciador de arquivos do painel) para a pasta do site.
 - Um **endereço** (domínio) já apontando para a hospedagem. Para testar, serve `localhost`.
 
-Você não precisa criar banco de dados: por padrão o Publicare usa um arquivo (SQLite). Outros bancos (MySQL, MariaDB e PostgreSQL) ainda estão em teste, previstos para uma versão futura: o assistente já oferece a escolha, mas não use em site de verdade.
+Você não precisa criar banco de dados: por padrão o Publicare usa um arquivo (SQLite). Se a hospedagem oferece MySQL, MariaDB ou PostgreSQL, o assistente deixa escolher um deles no lugar do arquivo.
 
 ## Passo a passo
 

@@ -8,7 +8,7 @@ publico: administrador
 
 # Banco de dados
 
-O Publicare guarda o conteúdo, as contas e as configurações num banco de dados. Por padrão é um **arquivo SQLite**, que não precisa de servidor nem de senha. Outros bancos (MySQL, MariaDB e PostgreSQL) ainda estão em teste, previstos para uma versão futura. Já funcionam e são testados a cada mudança, mas não use em site de verdade sem apoio técnico.
+O Publicare guarda o conteúdo, as contas e as configurações num banco de dados. Por padrão é um **arquivo SQLite**, que não precisa de servidor nem de senha. Os bancos MySQL, MariaDB e PostgreSQL também são suportados e testados a cada mudança. Escolha um deles quando a hospedagem já oferece o banco ou o site vai crescer.
 
 ## Escolher o banco na instalação
 
