@@ -59,7 +59,7 @@ final class LimiteDeTentativas
             }
         }
 
-        return $espera === [] ? null : max($espera);
+        return $espera === [] ? null : (int) max($espera);
     }
 
     /** Deve ser chamado **antes** de conferir a senha (pedidos em paralelo não escapam do contador); {@see perdoar} desfaz no acerto. */
