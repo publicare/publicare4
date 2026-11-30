@@ -44,6 +44,8 @@ O Publicare 4 está nos **primeiros passos**. Hoje ele serve a quem **desenvolve
 | Linguagem de moldes para montar páginas (listas, menus, herança de layout) | ✅ |
 | Publicar as páginas e entregá-las prontas, com cache | ✅ |
 | Vários sites e domínios no mesmo programa | ✅ |
+| Banco de dados à escolha: SQLite (padrão), MySQL, MariaDB ou PostgreSQL, com tela no painel, troca de um banco para outro e cópias de segurança em todos | ✅ |
+| Editor de peles: modelos de página com histórico e rascunho, arquivos de CSS, JS e imagens, copiar uma pele para ter a sua, exportar e importar pele em pacote .zip | ✅ |
 | Conversor de moldes do Publicare antigo (PBL3) para o novo, com relatório | ✅ |
 | Proteções de segurança básicas nos moldes e nas URLs | ✅ |
 | Histórico de versões de cada conteúdo, com restaurar e proteção contra edição simultânea | ✅ |
@@ -85,7 +87,7 @@ O Publicare 4 está nos **primeiros passos**. Hoje ele serve a quem **desenvolve
 |---|---|
 | Busca para portais muito grandes (centenas de milhares de páginas) com serviço de busca próprio | 🗓️ |
 | Atualização automática com cópia de segurança e volta atrás | 🔨 (funciona por linha de comando e pelo painel — tela **Atualização**, só administrador, pede a senha de novo —, com assinatura, cópia do banco, volta atrás automática se a atualização falhar, aviso de versão nova na página inicial (lendo o cache; sem chamada de rede ao abrir a página) e `bin/pbl verificar-atualizacao` para o cron atualizar esse cache; `bin/pbl reverter` (e o botão correspondente) desfaz uma atualização **já concluída**, devolvendo código e banco de antes dela, com as mesmas conferências de segurança; o suporte a duas chaves de produção (uso e recuperação), revogação e canal de teste já existe; falta o dono gerar as chaves de produção e publicar a primeira versão, então ainda não há o que baixar). Licença: Apache-2.0 |
-| Editor de peles completo (hoje tem histórico, rascunho/pré-visualização e realce só leitura; faltam arquivos de CSS e imagens, importar/exportar pele, pele filha) | 🔨 |
+| Pele filha (personalizar uma pele do produto e continuar recebendo as atualizações dela, com a diferença à vista) | 🗓️ |
 | Galeria de peles prontas para instalar | 🗓️ |
 | Formulários com aprovação em etapas, aviso por e-mail do fluxo de revisão, anexos, captcha, prazos, vagas e participante identificado; editor visual de formulários | 🗓️ |
 | Importar um site feito no Publicare antigo (`bin/pbl importar-pbl3`, [guia](../tecnica/migrar-do-pbl3.md)): conteúdo, arquivos, contas e tags; senhas precisam ser redefinidas | ✅ |

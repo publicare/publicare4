@@ -6,6 +6,9 @@ Enquanto a versão for `0.x`, o projeto ainda não promete estabilidade: mudanç
 
 ## [Não lançado]
 
+### Alterado
+- **Estado do projeto:** o guia passa a listar o banco à escolha e o editor de peles como prontos, e deixa a pele filha em "vem a seguir".
+
 ## [0.2.0-rc.1] - 2026-11-30
 
 > **Em resumo:** MySQL, MariaDB e PostgreSQL passam a ser suportados (além do SQLite), e a pele ganha editor completo: arquivos de apoio, cópia e pacote .zip.
