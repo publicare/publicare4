@@ -1,0 +1,80 @@
+name: Galeria de peles
+
+# Publica a galeria de peles (ADR 0048): monta os pacotes e o catálogo da pasta `galeria/`, assina o catálogo com a chave de uso
+# (Environment `release`, com aprovação manual) e atualiza a release fixa `galeria`, que o endereço de atualizações serve em /galeria/.
+# Só roda a mão, e só a partir da main.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  montar:
+    name: Montar pacotes e catálogo
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_sqlite, sodium, gd, zip
+          coverage: none
+          tools: composer:v2
+      - run: composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+      - run: php bin/pbl galeria-montar --origem=galeria --saida="$RUNNER_TEMP/galeria"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: galeria
+          path: ${{ runner.temp }}/galeria/
+          if-no-files-found: error
+          retention-days: 7
+
+  assinar:
+    name: Assinar e publicar (Environment release)
+    needs: montar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_sqlite, sodium, gd, zip
+          coverage: none
+          tools: composer:v2
+      - run: composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+      - uses: actions/download-artifact@v4
+        with:
+          name: galeria
+          path: ${{ runner.temp }}/galeria
+      - name: Assinar o catálogo com a chave de uso
+        env:
+          CHAVE_USO: ${{ secrets.PBL4_CHAVE_USO }}
+        run: |
+          if [ -z "$CHAVE_USO" ]; then
+            echo "::error::O segredo PBL4_CHAVE_USO não existe neste Environment: o catálogo não pode ser assinado."
+            exit 1
+          fi
+          umask 077
+          printf '%s\n' "$CHAVE_USO" > "$RUNNER_TEMP/uso.chave"
+          php bin/pbl assinar "$RUNNER_TEMP/galeria/catalogo.json" --chave-privada="$RUNNER_TEMP/uso.chave" > /dev/null
+          php bin/pbl verificar-assinatura "$RUNNER_TEMP/galeria/catalogo.json" --canal=estavel
+      - name: Apagar a chave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/uso.chave"
+      - name: Publicar na release galeria
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view galeria >/dev/null 2>&1 || gh release create galeria --prerelease --title "Galeria de peles" --notes "Catálogo assinado e pacotes de peles. Atualizada pelo workflow Galeria de peles; não é uma versão do produto."
+          gh release upload galeria "$RUNNER_TEMP"/galeria/* --clobber

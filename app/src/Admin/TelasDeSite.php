@@ -91,6 +91,8 @@ final class TelasDeSite
                 $a === '' && $b === '' => $metodo === 'GET' ? 'peleLista' : null,
                 $a === 'ativar' && $b === '' => $metodo === 'POST' ? 'peleAtivar' : null,
                 $a === 'importar' && $b === '' => $metodo === 'POST' ? 'arqImportar' : null,
+                $a === 'galeria' && $b === '' => $metodo === 'GET' ? 'galLista' : null,
+                $a === 'galeria' && $b === 'instalar' => $metodo === 'POST' ? 'galInstalar' : null,
                 $b === 'arquivos' => match ($metodo) { 'GET' => 'arqLista', 'POST' => 'arqEnviar', default => null },
                 $b === 'arquivo' => match ($metodo) { 'GET' => 'arqEditar', 'POST' => 'arqSalvar', default => null },
                 $b === 'arquivoapagar' => $metodo === 'POST' ? 'arqApagar' : null,
@@ -451,6 +453,9 @@ final class TelasDeSite
 
     private function peleTelas(SessaoAtiva $sessao, Site $site, string $tela, string $pele, Request $req): Response
     {
+        if (str_starts_with($tela, 'gal')) {
+            return (new TelasDeGaleria($this->servicos, $this->rede, $this->csrf))->tratar($sessao, $site, $tela, $req);
+        }
         if (str_starts_with($tela, 'arq')) {
             return (new TelasDeArquivosDePele($this->servicos, $this->rede, $this->csrf, fn (string $p): bool => $this->republicarPele($p)))->tratar($sessao, $site, $tela, $pele, $req);
         }
@@ -497,7 +502,7 @@ final class TelasDeSite
                     . '<button type="submit" class="btn btn-sm btn-success" aria-label="Usar a pele ' . Pagina::h($p) . ' neste site">Usar neste site</button></form>')
                 . '</div></td></tr>';
         }
-        $corpo .= '</tbody></table></div>'
+        $corpo .= '</tbody></table></div><p><a class="btn btn-outline-primary" href="' . $this->linkPeles($site) . '/galeria">Galeria de peles</a></p>'
             . '<form method="post" action="' . $this->linkPeles($site) . '/importar" enctype="multipart/form-data" class="row g-2 align-items-end mt-4">' . $this->campoCsrf($sessao)
             . '<div class="col-12 col-md-5"><label for="pele-pacote" class="form-label">Importar pele (pacote .zip)</label><input id="pele-pacote" class="form-control" type="file" name="pacote" accept=".zip" required></div>'
             . '<div class="col-12 col-md-3"><label for="pele-nome-imp" class="form-label">Nome (opcional)</label><input id="pele-nome-imp" class="form-control" name="nome" maxlength="50" pattern="[a-z0-9_-]+" autocomplete="off"></div>'
@@ -1188,7 +1193,7 @@ final class TelasDeSite
     {
         $q = $req->query->all();
         $ok = match ($q['ok'] ?? null) {
-            'salvo' => 'Modelo de página salvo.', 'criado' => 'Modelo de página criado.', 'apagado' => 'Modelo de página apagado.', 'ativada' => 'Pele ativada neste site.', 'copiada' => 'Pele copiada. Agora ela é sua: edite à vontade.', 'importada' => 'Pele importada. Confira os modelos de página antes de usá-la num site.', 'nada' => 'Nada mudou.', default => '',
+            'salvo' => 'Modelo de página salvo.', 'criado' => 'Modelo de página criado.', 'apagado' => 'Modelo de página apagado.', 'ativada' => 'Pele ativada neste site.', 'copiada' => 'Pele copiada. Agora ela é sua: edite à vontade.', 'importada' => 'Pele importada. Confira os modelos de página antes de usá-la num site.', 'galeria' => 'Pele instalada da galeria. Escolha "Usar neste site" para ativá-la.', 'nada' => 'Nada mudou.', default => '',
         };
         $html = $ok === '' ? '' : '<div class="alert alert-success" role="status">' . $ok . '</div>';
         if (($q['rep'] ?? null) === 'falhou') {

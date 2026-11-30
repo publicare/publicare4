@@ -22,7 +22,7 @@ final class PacoteDePele
     public const MAX_DESCOMPACTADO = 40_000_000;
     public const MAX_ZIP = 20_000_000;
 
-    private const RESERVADOS = ['ativar', 'importar', 'nova'];
+    private const RESERVADOS = ['ativar', 'importar', 'nova', 'galeria'];
 
     public function __construct(
         private readonly Caminhos $caminhos,
@@ -314,6 +314,7 @@ final class PacoteDePele
             'id' => is_string($atual['id'] ?? null) ? $atual['id'] : $pele,
             'nome' => is_string($atual['nome'] ?? null) ? $atual['nome'] : $pele,
             'versao' => is_string($atual['versao'] ?? null) ? $atual['versao'] : '1.0.0',
+            'descricao' => is_string($atual['descricao'] ?? null) ? $atual['descricao'] : '',
             'autor' => is_string($atual['autor'] ?? null) ? $atual['autor'] : '',
             'licenca' => is_string($atual['licenca'] ?? null) ? $atual['licenca'] : '',
             'pbl_minimo' => Versao::ATUAL,

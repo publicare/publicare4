@@ -89,6 +89,12 @@ Nos modelos, chame um arquivo pelo endereço da pele: `#pele_url` seguido de `/a
 
 O envio aceita CSS, JS, imagens (png, jpg, gif, webp, svg, ico) e fontes (woff, woff2). Scripts dentro de SVG, `.php` e arquivos escondidos são recusados.
 
+### Instalar uma pele da galeria
+
+Em **Peles**, o botão **Galeria de peles** lista peles prontas. Cada cartão traz nome, autor, licença e uma descrição curta. Digite a sua senha e clique em **Instalar**: o Publicare baixa o pacote, confere a assinatura do catálogo e o SHA-256 do pacote, passa os modelos pela mesma conferência de uma importação e instala a pele com o nome do cartão. Depois, escolha **Usar neste site**.
+
+A galeria precisa da consulta ao servidor de atualizações ligada. Se estiver desligada ou fora do ar, a tela avisa e você ainda pode importar um pacote .zip.
+
 ### Levar uma pele para outro site
 
 - **Exportar:** na pele, **Exportar pacote (.zip)** baixa os modelos, os arquivos e um `pele.json` com nome e versão.

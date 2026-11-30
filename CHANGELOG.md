@@ -7,6 +7,9 @@ Enquanto a versão for `0.x`, o projeto ainda não promete estabilidade: mudanç
 ## [Não lançado]
 
 ### Adicionado
+- **Galeria de peles ([ADR 0048](docs/adr/0048-galeria-de-peles.md)):** em Peles, "Galeria de peles" lista as peles do catálogo oficial e instala uma com a senha e um clique. O catálogo (`catalogo.json`) é assinado com a chave de uso, o pacote é conferido por tamanho e SHA-256 e passa pela mesma validação de uma importação. Para quem publica: `bin/pbl galeria-montar` monta os pacotes e o catálogo da pasta `galeria/`, e o workflow "Galeria de peles" assina (Environment `release`) e publica; o Worker de atualizações serve em `/galeria/`.
+
+### Adicionado
 - **Saídas extras de conteúdo ([ADR 0047](docs/adr/0047-saidas-extras-de-conteudo.md)):** junto do `feed.xml` (RSS), cada seção e o site passam a ter `feed.atom` (Atom 1.0), `feed.json` (JSON Feed 1.1), `conteudo.csv` e `conteudo.xml`, com os mesmos itens (publicados e vigentes, até `rss_itens`). São arquivos estáticos gravados na publicação, servidos com o tipo certo. Configuração por site "Saídas extras" (ligada por padrão, depende dos feeds ligados). O CSV neutraliza células que parecem fórmula. Nos modelos: `#feed_atom_url`, `#feed_json_url`, `#feed_csv_url` e `#feed_xml_url`.
 
 ### Alterado
