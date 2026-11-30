@@ -17,7 +17,7 @@ final class AssetsDePele
 {
     private const ROTA = '#^/_pbl/peles/([a-z0-9_-]{1,50})/((?:[A-Za-z0-9_-][A-Za-z0-9._-]{0,80}/){0,3}[A-Za-z0-9_-][A-Za-z0-9._-]{0,80})$#D';
 
-    private const TIPOS = [
+    public const TIPOS = [
         'css' => 'text/css; charset=utf-8',
         'js' => 'text/javascript; charset=utf-8',
         'map' => 'application/json',
