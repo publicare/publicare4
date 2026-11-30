@@ -133,6 +133,6 @@ final class ClienteDaGaleria
         $local = ChavesLocais::ler($this->caminhos);
         $uso = $local->uso !== null ? [$local->uso] : Chaves::USO;
 
-        return array_values(array_filter($uso, static fn (string $c): bool => !in_array($c, [...Chaves::REVOGADAS, ...$local->revogadas], true)));
+        return array_filter($uso, static fn (string $c): bool => !in_array($c, [...Chaves::REVOGADAS, ...$local->revogadas], true));
     }
 }
