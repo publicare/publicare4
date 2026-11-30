@@ -9,6 +9,8 @@ redireciona os downloads; por isso este Worker segue o redirecionamento no servi
 | `/latest.json`, `/latest.json.sig` | assets da última release **estável** (`releases/latest/download/`) | 5 min (`CACHE_MANIFESTO_SEGUNDOS`) |
 | `/latest-beta.json`, `/latest-beta.json.sig` | assets da última **pré-lançamento** publicada (descoberta pela API de releases) | 5 min |
 | `/pacotes/pbl4-<versão>.zip` | asset da release `v<versão>` | 1 ano, `immutable` |
+| `/galeria/catalogo.json`, `/galeria/catalogo.json.sig` | assets da release fixa `galeria` (catálogo assinado de peles, ADR 0048) | 5 min |
+| `/galeria/<id>-<versão>.zip` | pacote de pele, da mesma release `galeria` | 5 min |
 | `/instalar.php`, `/instalar.sh` | assets da última release **estável** (`releases/latest/download/`), servidos como `text/plain` (o Worker nunca os interpreta) | 5 min |
 
 Qualquer outro caminho dá 404; só `GET` e `HEAD`. O nome do pacote é validado por expressão regular (sem `..`, `/` nem `%`).
@@ -29,7 +31,7 @@ a instalação recusa e tenta de novo depois. Nada neste diretório guarda segre
 
 ## Deploy (passo manual do dono)
 
-> As rotas `/instalar.php` e `/instalar.sh` só passam a existir depois do `wrangler deploy`. **O deploy do Worker é do dono: nenhuma
+> As rotas `/galeria/…`, `/instalar.php` e `/instalar.sh` só passam a existir depois do `wrangler deploy`. **O deploy do Worker é do dono: nenhuma
 > mudança do repositório o executa.** Até lá, os dois arquivos podem ser baixados da página da release no GitHub.
 
 1. `cd infra/atualizacoes && npx wrangler deploy` (ajuste `GITHUB_REPO` se o repositório mudar).
