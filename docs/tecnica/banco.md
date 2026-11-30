@@ -1,6 +1,6 @@
 # Banco de dados: configuração, dialetos e cópia
 
-Guia técnico do suporte a SQLite, MySQL, MariaDB e PostgreSQL ([ADR 0028](../adr/0028-suporte-mysql-postgresql.md)). Para quem administra, o guia do manual é [Banco de dados](../usuario/banco-de-dados.md). Estado: pronto e testado no CI nos quatro bancos, ainda em teste e previsto para a 0.2.
+Guia técnico do suporte a SQLite, MySQL, MariaDB e PostgreSQL ([ADR 0028](../adr/0028-suporte-mysql-postgresql.md)). Para quem administra, o guia do manual é [Banco de dados](../usuario/banco-de-dados.md). Estado: suportado desde a 0.2 e testado no CI nos quatro bancos.
 
 ## Onde o banco é configurado
 
