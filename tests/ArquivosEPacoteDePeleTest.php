@@ -83,6 +83,7 @@ final class ArquivosEPacoteDePeleTest extends TestCase
         self::assertNotNull($this->arquivos->gravar('basica', 'ln/novo.css', 'a{}'));
         self::assertFileDoesNotExist($this->raiz . '/fora/novo.css');
         self::assertNull($this->arquivos->ler('basica', 'ln/x.css'));
+        unlink($assets . '/ln'); // a limpeza do teste não segue links
     }
 
     public function testCopiarPele(): void
