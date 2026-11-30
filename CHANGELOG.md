@@ -6,6 +6,10 @@ Enquanto a versão for `0.x`, o projeto ainda não promete estabilidade: mudanç
 
 ## [Não lançado]
 
+## [0.2.0-rc.2] - 2026-11-30
+
+> **Em resumo:** a galeria de peles (instalação com um clique, catálogo assinado) e as saídas extras de conteúdo (Atom, JSON Feed, CSV e XML) entram, com dependências atualizadas.
+
 ### Alterado
 - **Worker de atualizações:** o README lista as rotas novas `/galeria/…`; elas só passam a valer depois do `wrangler deploy` (passo do dono).
 
