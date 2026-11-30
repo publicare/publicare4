@@ -18,6 +18,7 @@ Em **Guia**, ponha o nome do arquivo em `docs/usuario/`. Para o que não é de q
 |---|---|---|
 | TelasDeAtualizacao | atualizar.md | |
 | TelasDeBackup | copias-de-seguranca.md | |
+| TelasDeArquivosDePele | peles-e-moldes.md | Arquivos da pele, cópia, pacote .zip. |
 | TelasDeBanco | banco-de-dados.md | |
 | TelasDeClasses | tipos-de-conteudo.md | |
 | TelasDeConfiguracoes | primeiros-passos.md | Seção "Ajustar o site: Configurações". |

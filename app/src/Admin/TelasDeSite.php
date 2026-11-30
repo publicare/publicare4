@@ -90,6 +90,13 @@ final class TelasDeSite
             default => match (true) {
                 $a === '' && $b === '' => $metodo === 'GET' ? 'peleLista' : null,
                 $a === 'ativar' && $b === '' => $metodo === 'POST' ? 'peleAtivar' : null,
+                $a === 'importar' && $b === '' => $metodo === 'POST' ? 'arqImportar' : null,
+                $b === 'arquivos' => match ($metodo) { 'GET' => 'arqLista', 'POST' => 'arqEnviar', default => null },
+                $b === 'arquivo' => match ($metodo) { 'GET' => 'arqEditar', 'POST' => 'arqSalvar', default => null },
+                $b === 'arquivoapagar' => $metodo === 'POST' ? 'arqApagar' : null,
+                $b === 'arquivovoltar' => $metodo === 'POST' ? 'arqVoltar' : null,
+                $b === 'copiar' => $metodo === 'POST' ? 'arqCopiar' : null,
+                $b === 'exportar' => $metodo === 'GET' ? 'arqExportar' : null,
                 $a !== '' && $b === '' => $metodo === 'GET' ? 'peleArquivos' : null,
                 $b === 'molde' => match ($metodo) { 'GET' => 'moldeEditar', 'POST' => 'moldeSalvar', default => null },
                 $b === 'novo' => match ($metodo) { 'GET' => 'moldeNovo', 'POST' => 'moldeCriar', default => null },
@@ -444,6 +451,9 @@ final class TelasDeSite
 
     private function peleTelas(SessaoAtiva $sessao, Site $site, string $tela, string $pele, Request $req): Response
     {
+        if (str_starts_with($tela, 'arq')) {
+            return (new TelasDeArquivosDePele($this->servicos, $this->rede, $this->csrf, fn (string $p): bool => $this->republicarPele($p)))->tratar($sessao, $site, $tela, $pele, $req);
+        }
         if ($tela === 'peleLista') {
             return $this->listaDePeles($sessao, $site, $this->avisoDePele($req));
         }
@@ -487,7 +497,12 @@ final class TelasDeSite
                     . '<button type="submit" class="btn btn-sm btn-success" aria-label="Usar a pele ' . Pagina::h($p) . ' neste site">Usar neste site</button></form>')
                 . '</div></td></tr>';
         }
-        $corpo .= '</tbody></table></div>';
+        $corpo .= '</tbody></table></div>'
+            . '<form method="post" action="' . $this->linkPeles($site) . '/importar" enctype="multipart/form-data" class="row g-2 align-items-end mt-4">' . $this->campoCsrf($sessao)
+            . '<div class="col-12 col-md-5"><label for="pele-pacote" class="form-label">Importar pele (pacote .zip)</label><input id="pele-pacote" class="form-control" type="file" name="pacote" accept=".zip" required></div>'
+            . '<div class="col-12 col-md-3"><label for="pele-nome-imp" class="form-label">Nome (opcional)</label><input id="pele-nome-imp" class="form-control" name="nome" maxlength="50" pattern="[a-z0-9_-]+" autocomplete="off"></div>'
+            . '<div class="col-12 col-md-4">' . $this->campoSenha($sessao, 'campo-senha-importar') . '</div>'
+            . '<div class="col-12"><button type="submit" class="btn btn-outline-primary">Importar</button> <span class="small text-body-secondary">Pacote sem assinatura: só importe de quem você conhece. Nunca troca uma pele que já existe.</span></div></form>';
 
         return Pagina::resposta('Peles de ' . $site->nome, $corpo, Response::HTTP_OK, false, $this->barra($sessao), [[$site->nome, Painel::PREFIXO . '/'], ['Peles', null]], '', 'Pastas em <code>dados/peles/</code>. Editar um molde muda todos os sites que usam a pele.');
     }
@@ -514,7 +529,9 @@ final class TelasDeSite
     private function arquivosDaPele(SessaoAtiva $sessao, Site $site, string $pele, string $aviso): Response
     {
         $base = $this->linkPeles($site) . '/' . $pele;
-        $corpo = $aviso . '<p><a class="btn btn-primary" href="' . $base . '/novo">Novo modelo de página</a></p>'
+        $corpo = $aviso . '<p class="d-flex flex-wrap gap-2"><a class="btn btn-primary" href="' . $base . '/novo">Novo modelo de página</a>'
+            . '<a class="btn btn-outline-secondary" href="' . $base . '/arquivos">Arquivos (CSS, JS, imagens)</a>'
+            . '<a class="btn btn-outline-secondary" href="' . $base . '/exportar">Exportar pacote (.zip)</a></p>'
             . '<div class="table-responsive"><table class="table table-sm table-hover align-middle"><caption class="visually-hidden">Moldes da pele ' . Pagina::h($pele) . '</caption><thead><tr>'
             . '<th scope="col">Molde</th><th scope="col"><span class="visually-hidden">Ações</span></th></tr></thead><tbody>';
         foreach ($this->peles->moldes($pele) as $m) {
@@ -523,7 +540,12 @@ final class TelasDeSite
                 . Pagina::botaoIcone('historico', 'Histórico', 'btn-outline-secondary', ['href' => $base . '/molde/historico?nome=' . rawurlencode($m), 'item' => $m])
                 . Pagina::botaoIcone('excluir', 'Apagar', 'btn-danger bg-gradient', ['href' => $base . '/apagar?nome=' . rawurlencode($m), 'item' => $m]) . '</div></td></tr>';
         }
-        $corpo .= '</tbody></table></div><p><a href="' . $this->linkPeles($site) . '">Voltar às peles</a></p>';
+        $corpo .= '</tbody></table></div>'
+            . '<form method="post" action="' . $base . '/copiar" class="row g-2 align-items-end mt-4">' . $this->campoCsrf($sessao)
+            . '<div class="col-12 col-md-4"><label for="pele-nova" class="form-label">Copiar como pele nova</label><input id="pele-nova" class="form-control" name="novo" maxlength="50" pattern="[a-z0-9_-]+" placeholder="minha-pele" required autocomplete="off"></div>'
+            . '<div class="col-12 col-md-5">' . $this->campoSenha($sessao, 'campo-senha-copiar') . '</div>'
+            . '<div class="col-12 col-md-3"><button type="submit" class="btn btn-outline-primary">Copiar</button></div></form>'
+            . '<p><a href="' . $this->linkPeles($site) . '">Voltar às peles</a></p>';
 
         return Pagina::resposta('Pele ' . $pele, $corpo, Response::HTTP_OK, false, $this->barra($sessao), [[$site->nome, Painel::PREFIXO . '/'], ['Peles', $this->linkPeles($site)], [$pele, null]]);
     }
@@ -1166,7 +1188,7 @@ final class TelasDeSite
     {
         $q = $req->query->all();
         $ok = match ($q['ok'] ?? null) {
-            'salvo' => 'Modelo de página salvo.', 'criado' => 'Modelo de página criado.', 'apagado' => 'Modelo de página apagado.', 'ativada' => 'Pele ativada neste site.', 'nada' => 'Nada mudou.', default => '',
+            'salvo' => 'Modelo de página salvo.', 'criado' => 'Modelo de página criado.', 'apagado' => 'Modelo de página apagado.', 'ativada' => 'Pele ativada neste site.', 'copiada' => 'Pele copiada. Agora ela é sua: edite à vontade.', 'importada' => 'Pele importada. Confira os modelos de página antes de usá-la num site.', 'nada' => 'Nada mudou.', default => '',
         };
         $html = $ok === '' ? '' : '<div class="alert alert-success" role="status">' . $ok . '</div>';
         if (($q['rep'] ?? null) === 'falhou') {

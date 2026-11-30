@@ -76,12 +76,32 @@ Cada vez que um modelo é criado, salvo ou apagado, a versão anterior fica guar
 
 Na lista de arquivos, clique em **Apagar**. Não dá para apagar o `padrao` nem um modelo citado por outro; a tela diz quais o citam. O histórico guarda a versão apagada.
 
+## Ter uma pele só sua
+
+As peles que vêm com o produto não se editam à vontade: uma atualização pode trocá-las. Para mexer no visual, faça uma cópia e trabalhe nela.
+
+1. Na lista de peles, abra a pele que você quer usar de base.
+2. Em **Copiar como pele nova**, digite um nome (letras minúsculas, números, hífen e sublinhado), a sua senha e clique em **Copiar**.
+3. Edite os modelos da cópia e, em **Arquivos (CSS, JS, imagens)**, o estilo, os scripts e as imagens. Os arquivos de texto abrem num editor; ao salvar, o site é publicado de novo. A tela guarda a versão de antes da última gravação, e **Trocar pela versão anterior** volta a ela.
+4. Quando ficar bom, volte à lista e clique em **Usar neste site**.
+
+Nos modelos, chame um arquivo pelo endereço da pele: `#pele_url` seguido de `/assets/nome-do-arquivo`.
+
+O envio aceita CSS, JS, imagens (png, jpg, gif, webp, svg, ico) e fontes (woff, woff2). Scripts dentro de SVG, `.php` e arquivos escondidos são recusados.
+
+### Levar uma pele para outro site
+
+- **Exportar:** na pele, **Exportar pacote (.zip)** baixa os modelos, os arquivos e um `pele.json` com nome e versão.
+- **Importar:** na lista de peles, escolha o `.zip`, digite um nome se quiser (sem nome, vale o do pacote) e clique em **Importar**. O pacote é conferido antes de entrar: nenhum modelo com erro, nenhum arquivo de tipo estranho. Importar nunca troca uma pele que já existe.
+
+Um pacote não tem assinatura. Importe só de quem você conhece e leia os modelos antes de usar a pele num site.
+
 ## Quando chamar um desenvolvedor
 
 Peça ajuda a quem entende de HTML e CSS quando você quiser:
 
-- uma pele nova ou o visual de outro site refeito do zero (as peles ficam na pasta `dados/peles/` do servidor);
-- mudar cores, fontes ou o desenho do menu (o estilo fica no arquivo `pele.css` da pele);
+- o visual de outro site refeito do zero (para ajustes, copie uma pele e edite);
+- mudar o desenho do menu ou da página de um jeito que os modelos atuais não permitem;
 - ajustar um modelo que a validação recusa e a mensagem não ajuda.
 
 Para trocar texto, imagens e menus do dia a dia, você não precisa mexer em modelos.

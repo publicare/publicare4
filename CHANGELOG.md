@@ -6,6 +6,9 @@ Enquanto a versão for `0.x`, o projeto ainda não promete estabilidade: mudanç
 
 ## [Não lançado]
 
+### Adicionado
+- **Editor de peles ([ADR 0046](docs/adr/0046-editor-de-peles-arquivos-copia-pacote.md)):** em cada pele, "Arquivos (CSS, JS, imagens)" lista, envia, apaga e edita os arquivos de apoio (CSS e JS num editor, com "trocar pela versão anterior"); "Copiar como pele nova" cria uma pele sua a partir de outra; "Exportar pacote (.zip)" e "Importar" levam uma pele para outro site (pacote conferido antes de entrar, sem executáveis, nunca troca uma pele existente). Tudo exige a senha e fica na auditoria.
+
 ### Corrigido
 - **Manual e lista de conteúdo:** o título da página inicial do manual não repete mais o nome do site ("Manual do Publicare 4 - Manual do Publicare 4"), e na lista do painel o separador "·" fica no fim da linha em vez de abrir a linha seguinte no celular.
 - **Cópia do banco sem `pdo_sqlite`:** com MySQL, MariaDB ou PostgreSQL, o backup e a atualização usam um arquivo SQLite como formato da cópia. Se o PHP da linha de comando não tem `pdo_sqlite`, o erro agora diz isso (antes: "Não foi possível copiar o banco") e o pré-voo passa a exigir a extensão.
