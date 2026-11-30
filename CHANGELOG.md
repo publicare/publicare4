@@ -6,6 +6,9 @@ Enquanto a versão for `0.x`, o projeto ainda não promete estabilidade: mudanç
 
 ## [Não lançado]
 
+## [0.1.0-rc.20] - 2026-11-30
+
+> **Em resumo:** o suporte a MySQL, MariaDB e PostgreSQL fica mais seguro (endereço do banco checado no instalador, 503 quando o banco cai, conexão que desiste em 5 segundos) e ganha a tela Banco de dados no painel.
 
 ### Adicionado
 - **Multibanco, endurecimento:** (1) o teste de conexão do instalador recusa endereços de metadados da nuvem, link-local e reservados, pede confirmação para rede privada (assistente e `--banco-aceitar-rede-privada`) e limita as tentativas no assistente web (8 por 10 minutos); (2) com o banco de servidor fora do ar, o site responde 503 com `Retry-After` e uma página curta, em vez de erro 500, e a consulta extra de "está instalado?" some quando a trava de instalação existe; (3) novo workflow semanal roda a suíte inteira nas versões mínimas (MySQL 8.0, MariaDB 11.4, PostgreSQL 14); (4) conexão com MySQL, MariaDB e PostgreSQL desiste em 5 segundos quando o servidor não responde (antes ficava sem limite), o pré-voo avisa quando o PostgreSQL não ordena em binário, o passo de TLS do CI passa a ser obrigatório e o ADR 0028 passa a "Aceito".
