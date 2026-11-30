@@ -6,6 +6,10 @@ Enquanto a versão for `0.x`, o projeto ainda não promete estabilidade: mudanç
 
 ## [Não lançado]
 
+### Corrigido
+- **Manual e lista de conteúdo:** o título da página inicial do manual não repete mais o nome do site ("Manual do Publicare 4 - Manual do Publicare 4"), e na lista do painel o separador "·" fica no fim da linha em vez de abrir a linha seguinte no celular.
+- **Cópia do banco sem `pdo_sqlite`:** com MySQL, MariaDB ou PostgreSQL, o backup e a atualização usam um arquivo SQLite como formato da cópia. Se o PHP da linha de comando não tem `pdo_sqlite`, o erro agora diz isso (antes: "Não foi possível copiar o banco") e o pré-voo passa a exigir a extensão.
+
 ## [0.1.0-rc.20] - 2026-11-30
 
 > **Em resumo:** o suporte a MySQL, MariaDB e PostgreSQL fica mais seguro (endereço do banco checado no instalador, 503 quando o banco cai, conexão que desiste em 5 segundos) e ganha a tela Banco de dados no painel.

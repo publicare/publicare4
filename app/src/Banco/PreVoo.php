@@ -26,6 +26,10 @@ final class PreVoo
         $extensao = 'pdo_' . $config->driver;
         $temExtensao = extension_loaded($extensao);
         $itens[] = self::item('Extensão do PHP', $temExtensao, true, $temExtensao ? "{$extensao} carregada." : "Falta a extensão {$extensao}: peça à hospedagem para ativá-la.");
+        if (!$config->ehSqlite()) {
+            $temSqlite = extension_loaded('pdo_sqlite');
+            $itens[] = self::item('Extensão para cópias de segurança', $temSqlite, true, $temSqlite ? 'pdo_sqlite carregada.' : 'Falta a extensão pdo_sqlite: cópias de segurança e atualizações a usam como formato da cópia, mesmo com MySQL, MariaDB ou PostgreSQL. Peça à hospedagem para ativá-la (e confira a do PHP da linha de comando).');
+        }
         if (!$temExtensao) {
             return $itens;
         }
