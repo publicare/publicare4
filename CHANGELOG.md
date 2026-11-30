@@ -7,6 +7,9 @@ Enquanto a versão for `0.x`, o projeto ainda não promete estabilidade: mudanç
 ## [Não lançado]
 
 ### Alterado
+- **Dependências:** `doctrine/dbal` 4.5.1 → 4.6.0 e `phpstan/phpstan` 2.3.5 → 2.3.7 (substitui o PR automático do Dependabot, conferido nos quatro bancos).
+
+### Alterado
 - **Estado do projeto:** o guia passa a listar o banco à escolha e o editor de peles como prontos, e deixa a pele filha em "vem a seguir".
 
 ## [0.2.0-rc.1] - 2026-11-30
