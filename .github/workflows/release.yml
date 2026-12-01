@@ -99,7 +99,7 @@ jobs:
             echo "- instalar.sh: \`$sh_sha\`"
           } >> "$GITHUB_STEP_SUMMARY"
           ls -l "$RUNNER_TEMP/saida"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: pbl4-release
           path: ${{ runner.temp }}/saida/
@@ -171,7 +171,7 @@ jobs:
         if: steps.chave.outputs.tem_chave == 'false'
         run: |
           echo "::warning::O segredo PBL4_CHAVE_USO não existe neste Environment: a release NÃO será assinada nem publicada; só um rascunho será criado."
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.marcar.outputs.assinado == 'true'
         with:
           name: pbl4-release-assinado
