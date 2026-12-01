@@ -6,6 +6,10 @@ Enquanto a versão for `0.x`, o projeto ainda não promete estabilidade: mudanç
 
 ## [Não lançado]
 
+## [0.2.0-rc.3] - 2026-12-01
+
+> **Em resumo:** as peles da galeria passam a ter atualização (sem tocar no que você alterou), e a instalação padrão fica com só duas peles: `publicare` e `basica`. As outras vão para a galeria.
+
 ### Adicionado
 - **Atualização de peles da galeria ([ADR 0049](docs/adr/0049-atualizacao-de-peles-da-galeria.md)):** a galeria avisa quando uma pele instalada tem versão nova e **Atualizar** troca só os arquivos que você não alterou (modelos ficam no histórico; o resto é guardado). Arquivo que você alterou nunca é sobrescrito: a versão nova espera em **Peles › Atualização**, com a diferença à vista, para você escolher "Usar a versão nova" ou "Manter o meu". A instalação da galeria passa a registrar a origem e a versão da pele.
 
