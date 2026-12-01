@@ -1,0 +1,9 @@
+{
+  "formato": 1,
+  "id": "onepage",
+  "nome": "Página única",
+  "versao": "1.0.0",
+  "autor": "Projeto Publicare",
+  "licenca": "Apache-2.0",
+  "descricao": "Uma página só, rolável, com seções (Bootstrap local). Boa para um evento ou um produto."
+}

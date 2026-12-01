@@ -1,0 +1,9 @@
+{
+  "formato": 1,
+  "id": "manual",
+  "nome": "Manual",
+  "versao": "1.0.0",
+  "autor": "Projeto Publicare",
+  "licenca": "Apache-2.0",
+  "descricao": "A pele do manual do Publicare: menu lateral por trilha, edições, busca, tema claro e escuro e impressão."
+}

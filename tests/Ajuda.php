@@ -41,6 +41,16 @@ final class Ajuda
             $destino = $raiz . '/app/recursos/peles/' . substr($item->getPathname(), strlen($origem) + 1);
             $item->isDir() ? @mkdir($destino, 0775, true) : copy($item->getPathname(), $destino);
         }
+        // As peles que saíram da instalação padrão (vivem em `galeria/`) continuam à mão nos testes que as usam.
+        foreach (['onepage', 'portal', 'manual'] as $pele) {
+            $de = dirname(__DIR__) . '/galeria/' . $pele;
+            $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($de, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::SELF_FIRST);
+            @mkdir($raiz . '/app/recursos/peles/' . $pele, 0775, true);
+            foreach ($it as $item) {
+                $destino = $raiz . '/app/recursos/peles/' . $pele . '/' . substr($item->getPathname(), strlen($de) + 1);
+                $item->isDir() ? @mkdir($destino, 0775, true) : copy($item->getPathname(), $destino);
+            }
+        }
 
         return $raiz;
     }

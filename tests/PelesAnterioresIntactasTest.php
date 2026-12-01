@@ -15,7 +15,6 @@ final class PelesAnterioresIntactasTest extends TestCase
 {
     public function testArquivosDasPelesAnterioresNaoMudaram(): void
     {
-        $base = dirname(__DIR__) . '/app/recursos/peles';
         $esperado = [];
         foreach (file(__DIR__ . '/fixtures/peles-anteriores.sha256', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $linha) {
             [$hash, $arquivo] = explode('  ', $linha, 2);
@@ -24,10 +23,12 @@ final class PelesAnterioresIntactasTest extends TestCase
         self::assertNotSame([], $esperado);
         $atual = [];
         foreach (['basica', 'onepage', 'portal'] as $pele) {
-            $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator("{$base}/{$pele}", \FilesystemIterator::SKIP_DOTS));
+            // `basica` ainda é distribuída com o produto; `onepage` e `portal` vivem na galeria (com um `pele.json` a mais, que não conta).
+            $base = is_dir(dirname(__DIR__) . '/app/recursos/peles/' . $pele) ? dirname(__DIR__) . '/app/recursos/peles/' . $pele : dirname(__DIR__) . '/galeria/' . $pele;
+            $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($base, \FilesystemIterator::SKIP_DOTS));
             foreach ($it as $f) {
-                if ($f->isFile()) {
-                    $atual[$pele . substr($f->getPathname(), strlen("{$base}/{$pele}"))] = hash_file('sha256', $f->getPathname());
+                if ($f->isFile() && $f->getFilename() !== 'pele.json') {
+                    $atual[$pele . substr($f->getPathname(), strlen($base))] = hash_file('sha256', $f->getPathname());
                 }
             }
         }

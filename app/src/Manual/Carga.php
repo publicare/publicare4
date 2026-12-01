@@ -55,6 +55,31 @@ final class Carga
         ];
     }
 
+    /**
+     * A pele `manual` não vem mais na instalação padrão: vive em `galeria/manual` (no repositório e nos arquivos que a carga do manual
+     * usa). Se a instalação ainda não a tem, copia dali; sem a pasta, instale-a pela galeria de peles.
+     */
+    private static function garantirPele(Servicos $s): void
+    {
+        $destino = $s->caminhos->peles() . '/manual';
+        $origem = dirname($s->caminhos->app()) . '/galeria/manual';
+        if (is_dir($destino) || !is_dir($origem)) {
+            return;
+        }
+        $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($origem, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::SELF_FIRST);
+        foreach ($it as $f) {
+            $para = $destino . '/' . substr($f->getPathname(), strlen($origem) + 1);
+            if ($f->isDir()) {
+                @mkdir($para, 0775, true);
+            } elseif (is_file($f->getPathname())) {
+                if (!is_dir(dirname($para))) {
+                    @mkdir(dirname($para), 0775, true);
+                }
+                copy($f->getPathname(), $para);
+            }
+        }
+    }
+
     /** Cria o site do manual (pele `manual`, página inicial publicada) se o domínio ainda não existe. */
     public static function garantirSite(Servicos $s, string $host): Site
     {
@@ -62,6 +87,7 @@ final class Carga
         if ($existente !== null) {
             return $existente;
         }
+        self::garantirPele($s);
         $pagina = $s->classes->porNome('pagina') ?? throw new \RuntimeException('Tipo pagina não existe');
         $site = $s->sites->criar('Manual do Publicare 4', $host, 'manual');
         $inicio = $s->objetos->criar($site->id, $pagina, null, 'Manual do Publicare 4', '', [

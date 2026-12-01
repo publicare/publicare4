@@ -1,0 +1,9 @@
+{
+  "formato": 1,
+  "id": "portal",
+  "nome": "Portal",
+  "versao": "1.0.0",
+  "autor": "Projeto Publicare",
+  "licenca": "Apache-2.0",
+  "descricao": "Visual de portal de notícias e serviços: topo, menu, destaques e rodapé grande (Bootstrap local)."
+}
