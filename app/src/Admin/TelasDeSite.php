@@ -93,6 +93,10 @@ final class TelasDeSite
                 $a === 'importar' && $b === '' => $metodo === 'POST' ? 'arqImportar' : null,
                 $a === 'galeria' && $b === '' => $metodo === 'GET' ? 'galLista' : null,
                 $a === 'galeria' && $b === 'instalar' => $metodo === 'POST' ? 'galInstalar' : null,
+                $a === 'galeria' && $b === 'atualizar' => $metodo === 'POST' ? 'galAtualizar' : null,
+                $b === 'atualizacao' => $metodo === 'GET' ? 'galPendentes' : null,
+                $b === 'atualizacaousar' => $metodo === 'POST' ? 'galUsar' : null,
+                $b === 'atualizacaomanter' => $metodo === 'POST' ? 'galManter' : null,
                 $b === 'arquivos' => match ($metodo) { 'GET' => 'arqLista', 'POST' => 'arqEnviar', default => null },
                 $b === 'arquivo' => match ($metodo) { 'GET' => 'arqEditar', 'POST' => 'arqSalvar', default => null },
                 $b === 'arquivoapagar' => $metodo === 'POST' ? 'arqApagar' : null,
@@ -454,7 +458,7 @@ final class TelasDeSite
     private function peleTelas(SessaoAtiva $sessao, Site $site, string $tela, string $pele, Request $req): Response
     {
         if (str_starts_with($tela, 'gal')) {
-            return (new TelasDeGaleria($this->servicos, $this->rede, $this->csrf))->tratar($sessao, $site, $tela, $req);
+            return (new TelasDeGaleria($this->servicos, $this->rede, $this->csrf, fn (string $p): bool => $this->republicarPele($p)))->tratar($sessao, $site, $tela, $pele, $req);
         }
         if (str_starts_with($tela, 'arq')) {
             return (new TelasDeArquivosDePele($this->servicos, $this->rede, $this->csrf, fn (string $p): bool => $this->republicarPele($p)))->tratar($sessao, $site, $tela, $pele, $req);
@@ -494,7 +498,12 @@ final class TelasDeSite
             . '<th scope="col">Pele</th><th scope="col">Moldes</th><th scope="col">Situação</th><th scope="col"><span class="visually-hidden">Ações</span></th></tr></thead><tbody>';
         foreach ($this->peles->peles() as $p) {
             $ativa = $p === $site->pele;
-            $corpo .= '<tr><td><code>' . Pagina::h($p) . '</code></td><td>' . count($this->peles->moldes($p)) . '</td><td>'
+            $origem = \Pbl\Publicacao\OrigemDaPele::ler($this->servicos->caminhos, $p);
+            $aguardando = count(\Pbl\Publicacao\OrigemDaPele::pendentes($this->servicos->caminhos, $p));
+            $corpo .= '<tr><td><code>' . Pagina::h($p) . '</code>'
+                . ($origem === null ? '' : ' <span class="badge text-bg-secondary">galeria ' . Pagina::h($origem->versao) . '</span>')
+                . ($aguardando === 0 ? '' : ' <a class="badge text-bg-warning text-decoration-none" href="' . $this->linkPeles($site) . '/' . $p . '/atualizacao">' . $aguardando . ' arquivo(s) esperando decisão</a>')
+                . '</td><td>' . count($this->peles->moldes($p)) . '</td><td>'
                 . ($ativa ? '<span class="badge text-bg-success">Ativa neste site</span>' : '<span class="text-body-secondary">—</span>') . '</td><td class="text-end"><div class="d-flex flex-wrap justify-content-end align-items-center gap-2">'
                 . '<div class="pbl-linha-acoes">' . Pagina::botaoIcone('arquivos', 'Ver arquivos', 'btn-outline-secondary', ['href' => $this->linkPeles($site) . '/' . $p, 'item' => $p]) . '</div>'
                 . ($ativa ? '' : '<form class="pbl-ativar-pele" method="post" action="' . $this->linkPeles($site) . '/ativar">' . $this->campoCsrf($sessao)
@@ -894,95 +903,14 @@ final class TelasDeSite
         return is_string($v) && preg_match('/^[1-9][0-9]{0,9}$/D', $v) === 1 ? (int) $v : null;
     }
 
-    /** Limite de células da tabela de LCS (depois de cortar prefixo/sufixo iguais): acima disso, o meio vira "tudo removido, tudo adicionado" (correto, só não é o diff mínimo), para não travar com um molde grande trocado por completo. */
-    private const MAX_CELULAS_DIFF = 4_000_000;
-
     /**
-     * Diferença linha a linha: corta cedo o que já é igual nas pontas (uma mudança pequena num arquivo grande fica barata) e
-     * roda o algoritmo da maior subsequência comum só no meio que ainda difere.
-     *
      * @param list<string> $de
      * @param list<string> $para
      * @return list<array{tipo: 'igual'|'rem'|'add', linha: string}>
      */
     private function diffDeLinhas(array $de, array $para): array
     {
-        $nDe = count($de);
-        $nPara = count($para);
-        $inicio = 0;
-        while ($inicio < $nDe && $inicio < $nPara && $de[$inicio] === $para[$inicio]) {
-            $inicio++;
-        }
-        $fimDe = $nDe;
-        $fimPara = $nPara;
-        while ($fimDe > $inicio && $fimPara > $inicio && $de[$fimDe - 1] === $para[$fimPara - 1]) {
-            $fimDe--;
-            $fimPara--;
-        }
-        $saida = [];
-        for ($i = 0; $i < $inicio; $i++) {
-            $saida[] = ['tipo' => 'igual', 'linha' => $de[$i]];
-        }
-        $meioDe = array_slice($de, $inicio, $fimDe - $inicio);
-        $meioPara = array_slice($para, $inicio, $fimPara - $inicio);
-        if (count($meioDe) * count($meioPara) > self::MAX_CELULAS_DIFF) {
-            foreach ($meioDe as $l) {
-                $saida[] = ['tipo' => 'rem', 'linha' => $l];
-            }
-            foreach ($meioPara as $l) {
-                $saida[] = ['tipo' => 'add', 'linha' => $l];
-            }
-        } else {
-            array_push($saida, ...$this->lcs($meioDe, $meioPara));
-        }
-        for ($i = $fimDe; $i < $nDe; $i++) {
-            $saida[] = ['tipo' => 'igual', 'linha' => $de[$i]];
-        }
-
-        return $saida;
-    }
-
-    /**
-     * @param list<string> $a
-     * @param list<string> $b
-     * @return list<array{tipo: 'igual'|'rem'|'add', linha: string}>
-     */
-    private function lcs(array $a, array $b): array
-    {
-        $n = count($a);
-        $m = count($b);
-        $tabela = array_fill(0, $n + 1, array_fill(0, $m + 1, 0));
-        for ($i = $n - 1; $i >= 0; $i--) {
-            for ($j = $m - 1; $j >= 0; $j--) {
-                $tabela[$i][$j] = $a[$i] === $b[$j] ? $tabela[$i + 1][$j + 1] + 1 : max($tabela[$i + 1][$j], $tabela[$i][$j + 1]);
-            }
-        }
-        $saida = [];
-        $i = 0;
-        $j = 0;
-        while ($i < $n && $j < $m) {
-            if ($a[$i] === $b[$j]) {
-                $saida[] = ['tipo' => 'igual', 'linha' => $a[$i]];
-                $i++;
-                $j++;
-            } elseif ($tabela[$i + 1][$j] >= $tabela[$i][$j + 1]) {
-                $saida[] = ['tipo' => 'rem', 'linha' => $a[$i]];
-                $i++;
-            } else {
-                $saida[] = ['tipo' => 'add', 'linha' => $b[$j]];
-                $j++;
-            }
-        }
-        while ($i < $n) {
-            $saida[] = ['tipo' => 'rem', 'linha' => $a[$i]];
-            $i++;
-        }
-        while ($j < $m) {
-            $saida[] = ['tipo' => 'add', 'linha' => $b[$j]];
-            $j++;
-        }
-
-        return $saida;
+        return DiffDeLinhas::calcular($de, $para);
     }
 
     private function voltarMolde(SessaoAtiva $sessao, Site $site, string $pele, Request $req): Response

@@ -123,7 +123,7 @@ final class PacoteDePele
      *
      * @return array{0: ?string, 1: list<string>}
      */
-    public function importar(string $arquivoZip, string $nome): array
+    public function importar(string $arquivoZip, string $nome, bool $soValidar = false): array
     {
         if (!class_exists(\ZipArchive::class)) {
             return [null, ['Falta a extensão zip do PHP.']];
@@ -136,14 +136,14 @@ final class PacoteDePele
             return [null, ['Isso não é um arquivo .zip válido.']];
         }
         try {
-            return $this->importarAberto($zip, $nome);
+            return $this->importarAberto($zip, $nome, $soValidar);
         } finally {
             $zip->close();
         }
     }
 
     /** @return array{0: ?string, 1: list<string>} */
-    private function importarAberto(\ZipArchive $zip, string $nome): array
+    private function importarAberto(\ZipArchive $zip, string $nome, bool $soValidar = false): array
     {
         if ($zip->numFiles < 1 || $zip->numFiles > self::MAX_ENTRADAS) {
             return [null, ['O pacote tem arquivos demais ou nenhum (máximo ' . self::MAX_ENTRADAS . ').']];
@@ -190,11 +190,11 @@ final class PacoteDePele
         }
         $manifesto = is_array($manifesto) ? $manifesto : [];
         $nome = $nome !== '' ? $nome : $this->nomeDoManifesto($manifesto);
-        $erroNome = self::nomeLivre($nome);
+        $erroNome = $soValidar ? null : self::nomeLivre($nome);
         if ($erroNome !== null) {
             return [null, [$nome === '' ? 'Informe um nome para a pele (o pacote não traz um).' : $erroNome]];
         }
-        if ($this->peles->peleExiste($nome) || file_exists($this->caminhos->peles() . '/' . $nome)) {
+        if (!$soValidar && ($this->peles->peleExiste($nome) || file_exists($this->caminhos->peles() . '/' . $nome))) {
             return [null, ["Já existe a pele «{$nome}». Escolha outro nome (um pacote importado nunca troca uma pele existente)."]];
         }
         if (count($this->peles->peles()) >= GerenciadorDePeles::MAX_PELES) {
@@ -245,6 +245,9 @@ final class PacoteDePele
 
                 return [null, $erros];
             }
+            if ($soValidar) {
+                return [$tmpNome, $avisos];
+            }
             if (!@rename($tmp, $this->caminhos->peles() . '/' . $nome)) {
                 throw new \RuntimeException('Não foi possível colocar a pele no lugar.');
             }
@@ -258,8 +261,19 @@ final class PacoteDePele
         return [$nome, $avisos];
     }
 
-    /** `pele`, `molde` ou `asset` conforme o caminho dentro do pacote; null se não for aceito. */
+    /** O caminho (relativo à pasta da pele) é de um arquivo que entra em pele, cópia e pacote? */
+    public static function entradaAceita(string $entrada): bool
+    {
+        return self::tipo($entrada) !== null;
+    }
+
     private function tipoDeEntrada(string $entrada): ?string
+    {
+        return self::tipo($entrada);
+    }
+
+    /** `pele`, `molde` ou `asset` conforme o caminho dentro do pacote; null se não for aceito. */
+    private static function tipo(string $entrada): ?string
     {
         if ($entrada === 'pele.json') {
             return 'manifesto';
@@ -352,6 +366,12 @@ final class PacoteDePele
         ksort($achados);
 
         return $achados;
+    }
+
+    /** Apaga a pasta temporária que `importar(…, soValidar: true)` devolveu. */
+    public function descartar(string $tmpNome): void
+    {
+        $this->apagarPasta($this->caminhos->peles() . '/' . $tmpNome);
     }
 
     private function apagarPasta(string $pasta): void

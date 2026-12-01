@@ -114,7 +114,7 @@ final class GaleriaDePelesTest extends TestCase
 
     private function cliente(): ClienteDaGaleria
     {
-        return ClienteDaGaleria::padrao($this->caminhos, new PacoteDePele($this->caminhos, $this->s->peles, new ArquivosDePele($this->caminhos)));
+        return ClienteDaGaleria::padrao($this->caminhos, $this->s->peles);
     }
 
     public function testBaseVemDoEnderecoDeAtualizacoes(): void
