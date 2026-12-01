@@ -27,7 +27,7 @@ jobs:
           tools: composer:v2
       - run: composer install --no-dev --optimize-autoloader --no-interaction --no-progress
       - run: php bin/pbl galeria-montar --origem=galeria --saida="$RUNNER_TEMP/galeria"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: galeria
           path: ${{ runner.temp }}/galeria/
