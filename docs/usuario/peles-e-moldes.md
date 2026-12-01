@@ -16,15 +16,14 @@ Trocar de pele muda o visual do site inteiro sem mexer em nenhum texto seu. Só 
 
 ## Peles que vêm com o produto
 
-O Publicare traz três peles prontas:
+O Publicare traz duas peles prontas:
 
 | Pele | Para quê |
 |---|---|
-| `basica` | A pele padrão: site comum, com notícias, agenda, perguntas frequentes e busca. É a mais completa. |
-| `portal` | Visual de portal: a página inicial tem faixa com carrossel de destaques, as últimas notícias e o conteúdo; as demais são páginas internas. |
-| `onepage` | Site de uma página só: o menu leva às seções da mesma página. |
+| `publicare` | A pele padrão das instalações novas: visual elegante, com tema claro e escuro, notícias, agenda, perguntas frequentes e busca. |
+| `basica` | Simples e leve: site comum, com notícias, agenda, perguntas frequentes e busca, e funciona sem JavaScript. |
 
-Nenhuma carrega arquivos de servidores de terceiros. A `basica` funciona sem JavaScript; `portal` e `onepage` usam um pouco para o menu e o carrossel; a `publicare` usa um arquivo pequeno só para o botão de tema.
+Outras peles, como o `portal` (visual de portal, com carrossel de destaques) e a `onepage` (site de uma página só), ficam na **Galeria de peles**, em Peles: instale a que quiser com um clique. Nenhuma carrega arquivos de servidores de terceiros.
 
 ## Trocar de pele
 

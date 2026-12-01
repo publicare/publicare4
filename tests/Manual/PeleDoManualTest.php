@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 /** A pele `manual`: sem CDN, sem estilo nem script embutido, com tema claro/escuro, impressão e acessibilidade básica no CSS/moldes. */
 final class PeleDoManualTest extends TestCase
 {
-    private const PELE = __DIR__ . '/../../app/recursos/peles/manual';
+    private const PELE = __DIR__ . '/../../galeria/manual';
 
     /** @return array<string, string> caminho relativo => conteúdo */
     private function arquivos(): array

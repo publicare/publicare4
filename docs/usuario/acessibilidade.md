@@ -30,7 +30,7 @@ As peles são a aparência do seu site público (veja [Peles e modelos de págin
 
 - A pele `basica` declara o idioma do site em cada página, funciona sem JavaScript, respeita a preferência por movimento reduzido e acompanha o modo claro ou escuro. O estilo dela foi feito para manter o contraste entre texto e fundo dentro da meta AA.
 - O menu do celular tem nome acessível ("Abrir o menu") e informa se está aberto ou fechado. A paginação das listas é identificada como navegação.
-- As peles `portal` e `onepage` usam um pouco de JavaScript para o menu e o carrossel de destaques.
+- As peles `portal` e `onepage`, da galeria, usam um pouco de JavaScript para o menu e o carrossel de destaques.
 - As peles incluídas não trazem um link para pular o menu. Se isso for importante para o seu público, peça a um desenvolvedor para acrescentá-lo no modelo de página.
 - As imagens de destaque que as peles mostram em listas, notícias e faixas de abertura são tratadas como decorativas, sem texto alternativo. Por isso, **nunca deixe uma informação importante só dentro dessa imagem**: escreva-a também no texto.
 

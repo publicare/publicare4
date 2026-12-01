@@ -139,9 +139,8 @@ final class CabecalhosDeSegurancaTest extends TestCase
     /** A CSP pública é `script-src 'self'`: pele com `<script>` inline ou `on*=` quebraria (o JSON-LD, `type="application/ld+json"`, é só dado e não executa). Provado em todas as peles distribuídas. */
     public function testPelesDistribuidasNaoUsamScriptInlineNemManipuladorEmAtributo(): void
     {
-        $base = dirname(__DIR__) . '/app/recursos/peles';
         $arquivos = [];
-        foreach (glob($base . '/*/*.pbl') ?: [] as $a) {
+        foreach ([...(glob(dirname(__DIR__) . '/app/recursos/peles/*/*.pbl') ?: []), ...(glob(dirname(__DIR__) . '/galeria/*/*.pbl') ?: [])] as $a) {
             $arquivos[] = $a;
         }
         self::assertNotEmpty($arquivos);

@@ -10,6 +10,7 @@ Enquanto a versão for `0.x`, o projeto ainda não promete estabilidade: mudanç
 - **Atualização de peles da galeria ([ADR 0049](docs/adr/0049-atualizacao-de-peles-da-galeria.md)):** a galeria avisa quando uma pele instalada tem versão nova e **Atualizar** troca só os arquivos que você não alterou (modelos ficam no histórico; o resto é guardado). Arquivo que você alterou nunca é sobrescrito: a versão nova espera em **Peles › Atualização**, com a diferença à vista, para você escolher "Usar a versão nova" ou "Manter o meu". A instalação da galeria passa a registrar a origem e a versão da pele.
 
 ### Alterado
+- **Instalação padrão com duas peles (`publicare` e `basica`):** `portal`, `onepage` e `manual` saíram do pacote e foram para a pasta `galeria/` (cada uma com `pele.json`), de onde a galeria de peles as publica. Instalações que já as têm continuam funcionando, com os arquivos como estão, mas deixam de receber atualização do produto; para recebê-la, instale a da galeria. O site do manual instala a pele `manual` de `galeria/manual` quando faltar.
 - A tela de diferença de modelos usa o novo `DiffDeLinhas` (mesmo resultado).
 
 ## [0.2.0-rc.2] - 2026-11-30

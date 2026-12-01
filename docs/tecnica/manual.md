@@ -61,7 +61,7 @@ O operador cria a conta de serviço e guarda a credencial como segredo do workfl
 
 ## Pele do manual
 
-`app/recursos/peles/manual/`: menu lateral por trilha (público), seletor de edições, busca (`/busca?q=…&ed=<edição>`, sem JavaScript), tema claro/escuro (segue o sistema; botão guarda a escolha), versão para impressão (CSS `@media print`), landmarks, foco visível, sem CDN e sem estilo ou script embutido. A pele `publicare` (atividade 63a47517) ainda não está na main; por isso o manual tem layout próprio sobre a base de moldes. **Adaptação quando ela chegar:** trocar o miolo do `layout.pbl` por `<@estende "publicare"@>` sobrescrevendo os blocos `lateral` e `miolo`, mantendo `manual_pagina.pbl`, `manual_capitulo.pbl`, `busca.pbl` e os assets do manual.
+`galeria/manual/`: menu lateral por trilha (público), seletor de edições, busca (`/busca?q=…&ed=<edição>`, sem JavaScript), tema claro/escuro (segue o sistema; botão guarda a escolha), versão para impressão (CSS `@media print`), landmarks, foco visível, sem CDN e sem estilo ou script embutido. A pele `publicare` (atividade 63a47517) ainda não está na main; por isso o manual tem layout próprio sobre a base de moldes. **Adaptação quando ela chegar:** trocar o miolo do `layout.pbl` por `<@estende "publicare"@>` sobrescrevendo os blocos `lateral` e `miolo`, mantendo `manual_pagina.pbl`, `manual_capitulo.pbl`, `busca.pbl` e os assets do manual.
 
 ## Link Ajuda no painel
 

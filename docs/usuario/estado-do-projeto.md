@@ -88,7 +88,7 @@ O Publicare 4 está nos **primeiros passos**. Hoje ele serve a quem **desenvolve
 | Busca para portais muito grandes (centenas de milhares de páginas) com serviço de busca próprio | 🗓️ |
 | Atualização automática com cópia de segurança e volta atrás | 🔨 (funciona por linha de comando e pelo painel — tela **Atualização**, só administrador, pede a senha de novo —, com assinatura, cópia do banco, volta atrás automática se a atualização falhar, aviso de versão nova na página inicial (lendo o cache; sem chamada de rede ao abrir a página) e `bin/pbl verificar-atualizacao` para o cron atualizar esse cache; `bin/pbl reverter` (e o botão correspondente) desfaz uma atualização **já concluída**, devolvendo código e banco de antes dela, com as mesmas conferências de segurança; o suporte a duas chaves de produção (uso e recuperação), revogação e canal de teste já existe; falta o dono gerar as chaves de produção e publicar a primeira versão, então ainda não há o que baixar). Licença: Apache-2.0 |
 | Pele filha (personalizar uma pele do produto e continuar recebendo as atualizações dela, com a diferença à vista) | 🗓️ |
-| Galeria de peles prontas para instalar | 🗓️ |
+| Galeria de peles prontas para instalar, com atualização (assinada, arquivo por arquivo, sem tocar no que você alterou) | ✅ |
 | Formulários com aprovação em etapas, aviso por e-mail do fluxo de revisão, anexos, captcha, prazos, vagas e participante identificado; editor visual de formulários | 🗓️ |
 | Importar um site feito no Publicare antigo (`bin/pbl importar-pbl3`, [guia](../tecnica/migrar-do-pbl3.md)): conteúdo, arquivos, contas e tags; senhas precisam ser redefinidas | ✅ |
 | Inscrição paga e outros pagamentos | 💡 |
