@@ -8,7 +8,7 @@ Status: aceito em 2026-11-30. Parte do [ADR 0007](0007-galeria-pacotes-peles.md)
 2. **Onde mora.** Release fixa `galeria` do repositório (pré-lançamento, nunca "a última"), servida pelo Worker de atualizações em `/galeria/catalogo.json`, `/galeria/catalogo.json.sig` e `/galeria/<id>-<versão>.zip`, no mesmo host do `latest.json`. A instalação deriva o endereço do `atualizacao.json` (pasta do manifesto + `/galeria/`); consulta desligada ou endereço que não seja https desliga a galeria.
 3. **Instalação.** O pacote é baixado, conferido contra o tamanho e o SHA-256 do catálogo assinado e entregue ao `PacoteDePele::importar` (ADR 0046): lido sem extrair, moldes compilados, tipos de arquivo da lista, nunca sobrescreve pele existente. Vindo da galeria assinada, some o aviso de "pacote sem assinatura".
 4. **Painel.** `Peles › Galeria de peles` (cartões) e `POST …/galeria/instalar`; só quem administra o site, CSRF e senha em modo elevado, auditoria `pele.galeria.instalar`. `galeria` passa a ser nome reservado de pele.
-5. **Publicação.** `galeria/<pele>/` no repositório (com `pele.json`: nome, versao, autor, licenca, descricao). `bin/pbl galeria-montar` gera pacotes e catálogo com o mesmo exportador do painel; o workflow manual `galeria.yml` assina em Environment com aprovação e atualiza a release. Uma pele entra na galeria por PR.
+5. **Publicação.** `galeria/<pele>/` no repositório (com `pele.json`: nome, versao, autor, licenca, descricao). `bin/pbl galeria-montar` gera pacotes e catálogo com o mesmo exportador do painel; o workflow `galeria.yml`, disparado por uma tag `galeria-v<N>` (o Environment `release` só aceita tags), assina com aprovação e atualiza a release. Uma pele entra na galeria por PR.
 
 ## Fora do escopo
 
