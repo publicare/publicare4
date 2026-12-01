@@ -93,6 +93,12 @@ O envio aceita CSS, JS, imagens (png, jpg, gif, webp, svg, ico) e fontes (woff, 
 
 Em **Peles**, o botão **Galeria de peles** lista peles prontas. Cada cartão traz nome, autor, licença e uma descrição curta. Digite a sua senha e clique em **Instalar**: o Publicare baixa o pacote, confere a assinatura do catálogo e o SHA-256 do pacote, passa os modelos pela mesma conferência de uma importação e instala a pele com o nome do cartão. Depois, escolha **Usar neste site**.
 
+#### Atualizar uma pele da galeria
+
+Quando a galeria tem uma versão mais nova de uma pele que você instalou, ela aparece em **Atualizações disponíveis**, no alto da tela. Digite a senha e clique em **Atualizar**. O Publicare troca os arquivos que você nunca alterou. Os modelos trocados ficam no histórico, e os outros arquivos antigos são guardados.
+
+O que você alterou **não é tocado**. Se a pele traz uma versão nova de um arquivo que você alterou, ele aparece em **Peles**, no aviso "arquivo(s) esperando decisão". Ali você vê a diferença e escolhe **Usar a versão nova** ou **Manter o meu**. Arquivo que você apagou continua apagado.
+
 A galeria precisa da consulta ao servidor de atualizações ligada. Se estiver desligada ou fora do ar, a tela avisa e você ainda pode importar um pacote .zip.
 
 ### Levar uma pele para outro site

@@ -114,7 +114,7 @@ final class GaleriaDePelesTest extends TestCase
 
     private function cliente(): ClienteDaGaleria
     {
-        return ClienteDaGaleria::padrao($this->caminhos, new PacoteDePele($this->caminhos, $this->s->peles, new ArquivosDePele($this->caminhos)));
+        return ClienteDaGaleria::padrao($this->caminhos, $this->s->peles);
     }
 
     public function testBaseVemDoEnderecoDeAtualizacoes(): void
@@ -238,6 +238,159 @@ final class GaleriaDePelesTest extends TestCase
         $r = $this->req('GET', '/_pbl/site/' . $this->siteId . '/peles/galeria', $t);
         self::assertSame(502, $r->getStatusCode());
         self::assertStringContainsString('lista de peles', (string) $r->getContent());
+    }
+
+    /**
+     * Publica no "servidor" uma pele com exatamente estes arquivos (zip montado à mão) como versão `$versao`.
+     *
+     * @param array<string, string> $arquivos
+     */
+    private function publicarArquivos(string $id, string $versao, array $arquivos): void
+    {
+        $f = tempnam(sys_get_temp_dir(), 'pbl-z-') ?: self::fail();
+        $z = new \ZipArchive();
+        $z->open($f, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
+        foreach ($arquivos as $n => $c) {
+            $z->addFromString($n, $c);
+        }
+        $z->close();
+        $bytes = (string) file_get_contents($f);
+        @unlink($f);
+        $this->remoto[self::BASE . "{$id}-{$versao}.zip"] = $bytes;
+        $catalogo = json_encode(['formato' => 1, 'peles' => [[
+            'id' => $id, 'nome' => 'Pele ' . $id, 'descricao' => 'Teste', 'versao' => $versao, 'autor' => 'A', 'licenca' => 'MIT',
+            'pacote' => "{$id}-{$versao}.zip", 'sha256' => hash('sha256', $bytes), 'tamanho' => strlen($bytes),
+        ]]], JSON_THROW_ON_ERROR);
+        $this->remoto[self::BASE . 'catalogo.json'] = $catalogo;
+        $this->remoto[self::BASE . 'catalogo.json.sig'] = Assinatura::assinar($catalogo, $this->privada);
+    }
+
+    private function lerPele(string $rel): string
+    {
+        return (string) file_get_contents($this->caminhos->peles() . '/verde/' . $rel);
+    }
+
+    public function testAtualizaArquivosNaoAlteradosEGuardaOsAlteradosComoPendentes(): void
+    {
+        $this->publicarArquivos('verde', '1.0.0', [
+            'padrao.pbl' => '<p>padrao v1</p>', 'topo.pbl' => '<p>topo v1</p>', 'removido.pbl' => '<p>some</p>',
+            'assets/estilo.css' => 'a{v:1}', 'assets/meu.css' => 'b{v:1}', 'pele.json' => '{"id":"verde","versao":"1.0.0"}',
+        ]);
+        $c = $this->cliente();
+        [$nome] = $c->instalar($c->catalogo(), 'verde');
+        self::assertSame('verde', $nome);
+        $origem = \Pbl\Publicacao\OrigemDaPele::ler($this->caminhos, 'verde') ?? self::fail();
+        self::assertSame('1.0.0', $origem->versao);
+        self::assertArrayHasKey('padrao.pbl', $origem->arquivos);
+        self::assertNull($c->novaVersao($c->catalogo(), 'verde'));
+
+        // A administração mexe em dois arquivos.
+        file_put_contents($this->caminhos->peles() . '/verde/topo.pbl', '<p>topo MEU</p>');
+        file_put_contents($this->caminhos->peles() . '/verde/assets/meu.css', 'b{v:MEU}');
+
+        $this->publicarArquivos('verde', '1.1.0', [
+            'padrao.pbl' => '<p>padrao v2</p>', 'topo.pbl' => '<p>topo v2</p>', 'novo.pbl' => '<p>novo</p>',
+            'assets/estilo.css' => 'a{v:2}', 'assets/meu.css' => 'b{v:2}', 'pele.json' => '{"id":"verde","versao":"1.1.0"}',
+        ]);
+        $cat = $c->catalogo();
+        self::assertSame('1.1.0', $c->novaVersao($cat, 'verde'));
+        [$r, $erros] = $c->atualizar($cat, 'verde', $this->adminId);
+        self::assertSame([], $erros);
+        self::assertNotNull($r);
+        self::assertSame('<p>padrao v2</p>', $this->lerPele('padrao.pbl'), 'não alterado: trocado');
+        self::assertSame('a{v:2}', $this->lerPele('assets/estilo.css'));
+        self::assertSame('<p>novo</p>', $this->lerPele('novo.pbl'), 'arquivo novo entra');
+        self::assertFileDoesNotExist($this->caminhos->peles() . '/verde/removido.pbl', 'removido na versão nova e não alterado: some');
+        self::assertSame('<p>topo MEU</p>', $this->lerPele('topo.pbl'), 'alterado: intacto');
+        self::assertSame('b{v:MEU}', $this->lerPele('assets/meu.css'));
+        self::assertEqualsCanonicalizing(['topo.pbl', 'assets/meu.css'], $r['mantidos']);
+        self::assertEqualsCanonicalizing(['topo.pbl', 'assets/meu.css'], \Pbl\Publicacao\OrigemDaPele::pendentes($this->caminhos, 'verde'));
+        self::assertSame('<p>topo v2</p>', $this->lerPele('.atualizacao/topo.pbl'));
+        self::assertSame('1.1.0', (\Pbl\Publicacao\OrigemDaPele::ler($this->caminhos, 'verde') ?? self::fail())->versao);
+        // O modelo trocado ficou no histórico (dá para voltar); o antigo css foi guardado.
+        self::assertNotSame([], $this->s->peles->historico('verde', 'padrao'));
+        self::assertFileExists($this->caminhos->peles() . '/verde/.anterior/estilo.css');
+        self::assertNull($c->novaVersao($cat, 'verde'), 'já está na mais nova');
+        [$de, $erros2] = $c->atualizar($cat, 'verde', $this->adminId);
+        self::assertNull($de);
+        self::assertStringContainsString('mais nova', $erros2[0]);
+    }
+
+    public function testArquivoApagadoPelaAdministracaoNaoVoltaNaAtualizacao(): void
+    {
+        $this->publicarArquivos('verde', '1.0.0', ['padrao.pbl' => '<p>a</p>', 'assets/x.css' => 'x{}']);
+        $c = $this->cliente();
+        $c->instalar($c->catalogo(), 'verde');
+        unlink($this->caminhos->peles() . '/verde/assets/x.css');
+        $this->publicarArquivos('verde', '1.0.1', ['padrao.pbl' => '<p>b</p>', 'assets/x.css' => 'x{v:2}']);
+        [$r] = $c->atualizar($c->catalogo(), 'verde', null);
+        self::assertNotNull($r);
+        self::assertFileDoesNotExist($this->caminhos->peles() . '/verde/assets/x.css');
+        self::assertSame('<p>b</p>', $this->lerPele('padrao.pbl'));
+    }
+
+    public function testAtualizarPeleQueNaoVeioDaGaleriaOuPacoteRuim(): void
+    {
+        $this->publicarArquivos('verde', '1.0.0', ['padrao.pbl' => '<p>a</p>']);
+        $c = $this->cliente();
+        [$r, $erros] = $c->atualizar($c->catalogo(), 'basica', null);
+        self::assertNull($r);
+        self::assertNotSame([], $erros);
+
+        $c->instalar($c->catalogo(), 'verde');
+        $this->publicarArquivos('verde', '2.0.0', ['padrao.pbl' => '<@se@>']);
+        [$r2, $erros2] = $c->atualizar($c->catalogo(), 'verde', null);
+        self::assertNull($r2, 'molde quebrado na versão nova: recusa');
+        self::assertNotSame([], $erros2);
+        self::assertSame('<p>a</p>', $this->lerPele('padrao.pbl'));
+        self::assertSame('1.0.0', (\Pbl\Publicacao\OrigemDaPele::ler($this->caminhos, 'verde') ?? self::fail())->versao);
+        foreach (scandir($this->caminhos->peles()) ?: [] as $d) {
+            self::assertStringStartsNotWith('zz-importando-', $d);
+        }
+    }
+
+    public function testTelasAtualizarEDecidirPendencias(): void
+    {
+        $this->publicarArquivos('verde', '1.0.0', ['padrao.pbl' => '<p>a</p>', 'topo.pbl' => '<p>topo v1</p>']);
+        $c = $this->cliente();
+        $c->instalar($c->catalogo(), 'verde');
+        file_put_contents($this->caminhos->peles() . '/verde/topo.pbl', '<p>topo MEU</p>');
+        $this->publicarArquivos('verde', '1.1.0', ['padrao.pbl' => '<p>b</p>', 'topo.pbl' => '<p>topo v2</p>']);
+        $t = $this->token();
+        $base = '/_pbl/site/' . $this->siteId . '/peles';
+        $lista = (string) $this->req('GET', "{$base}/galeria", $t)->getContent();
+        self::assertStringContainsString('Atualizações disponíveis', $lista);
+        self::assertStringContainsString('1.1.0', $lista);
+
+        $r = $this->req('POST', "{$base}/galeria/atualizar", $t, ['pele' => 'verde']);
+        self::assertSame(303, $r->getStatusCode(), (string) $r->getContent());
+        self::assertStringContainsString('/verde/atualizacao', (string) $r->headers->get('Location'));
+        $tela = (string) $this->req('GET', "{$base}/verde/atualizacao", $t)->getContent();
+        self::assertStringContainsString('topo.pbl', $tela);
+        self::assertStringContainsString('topo MEU', $tela);
+        self::assertStringContainsString('topo v2', $tela);
+        self::assertStringContainsString('esperando decisão', (string) $this->req('GET', $base, $t)->getContent());
+
+        self::assertSame(303, $this->req('POST', "{$base}/verde/atualizacaousar", $t, ['arquivo' => 'topo.pbl'])->getStatusCode());
+        self::assertSame('<p>topo v2</p>', $this->lerPele('topo.pbl'));
+        self::assertSame([], \Pbl\Publicacao\OrigemDaPele::pendentes($this->caminhos, 'verde'));
+        self::assertSame(404, $this->req('POST', "{$base}/verde/atualizacaomanter", $t, ['arquivo' => 'topo.pbl'])->getStatusCode());
+        self::assertSame(404, $this->req('POST', "{$base}/verde/atualizacaousar", $t, ['arquivo' => '../../x'])->getStatusCode());
+    }
+
+    public function testManterDescartaAPendencia(): void
+    {
+        $this->publicarArquivos('verde', '1.0.0', ['padrao.pbl' => '<p>a</p>', 'topo.pbl' => '<p>topo v1</p>']);
+        $c = $this->cliente();
+        $c->instalar($c->catalogo(), 'verde');
+        file_put_contents($this->caminhos->peles() . '/verde/topo.pbl', '<p>topo MEU</p>');
+        $this->publicarArquivos('verde', '1.1.0', ['padrao.pbl' => '<p>a</p>', 'topo.pbl' => '<p>topo v2</p>']);
+        $c->atualizar($c->catalogo(), 'verde', null);
+        $t = $this->token();
+        $base = '/_pbl/site/' . $this->siteId . '/peles';
+        self::assertSame(303, $this->req('POST', "{$base}/verde/atualizacaomanter", $t, ['arquivo' => 'topo.pbl'])->getStatusCode());
+        self::assertSame('<p>topo MEU</p>', $this->lerPele('topo.pbl'));
+        self::assertSame([], \Pbl\Publicacao\OrigemDaPele::pendentes($this->caminhos, 'verde'));
     }
 
     public function testEditorNaoAcessaAGaleria(): void
