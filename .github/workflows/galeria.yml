@@ -2,9 +2,12 @@ name: Galeria de peles
 
 # Publica a galeria de peles (ADR 0048): monta os pacotes e o catálogo da pasta `galeria/`, assina o catálogo com a chave de uso
 # (Environment `release`, com aprovação manual) e atualiza a release fixa `galeria`, que o endereço de atualizações serve em /galeria/.
-# Só roda a mão, e só a partir da main.
+# Roda ao empurrar uma tag `galeria-v*` (ex.: `galeria-v1`), e só se o commit da tag já estiver na main. O Environment `release` só
+# aceita tags: por isso a publicação é por tag, como a das versões do produto (e a tag `galeria-v*` precisa estar protegida do mesmo jeito).
 on:
-  workflow_dispatch:
+  push:
+    tags:
+      - 'galeria-v*'
 
 permissions:
   contents: read
@@ -12,13 +15,16 @@ permissions:
 jobs:
   montar:
     name: Montar pacotes e catálogo
-    if: github.ref == 'refs/heads/main'
+    if: startsWith(github.ref, 'refs/tags/galeria-v')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
+      - name: Conferir que o commit da tag está na main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::A tag não está na main."; exit 1; }
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
@@ -37,6 +43,7 @@ jobs:
   assinar:
     name: Assinar e publicar (Environment release)
     needs: montar
+    if: startsWith(github.ref, 'refs/tags/galeria-v')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: release

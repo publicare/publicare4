@@ -6,6 +6,9 @@ Enquanto a versão for `0.x`, o projeto ainda não promete estabilidade: mudanç
 
 ## [Não lançado]
 
+### Corrigido
+- **Publicação da galeria por tag:** o workflow "Galeria de peles" passa a rodar ao empurrar uma tag `galeria-v<N>` (o Environment `release`, que guarda a chave de assinatura, só aceita tags); antes era manual e a assinatura falhava.
+
 ## [0.2.0-rc.3] - 2026-12-01
 
 > **Em resumo:** as peles da galeria passam a ter atualização (sem tocar no que você alterou), e a instalação padrão fica com só duas peles: `publicare` e `basica`. As outras vão para a galeria.
