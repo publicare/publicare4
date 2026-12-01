@@ -132,7 +132,7 @@ jobs:
           coverage: none
           tools: composer:v2
       - run: composer install --no-dev --optimize-autoloader --no-interaction --no-progress
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: pbl4-release
           path: ${{ runner.temp }}/saida
@@ -201,7 +201,7 @@ jobs:
         run: |
           echo "::error::O job assinar terminou como '$ASSINAR_RESULTADO' (reprovado, falhou ou cancelado): nada foi publicado."
           exit 1
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: ${{ needs.assinar.outputs.assinado == 'true' && 'pbl4-release-assinado' || 'pbl4-release' }}
           path: saida
