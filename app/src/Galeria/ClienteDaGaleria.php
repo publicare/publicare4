@@ -106,7 +106,7 @@ final class ClienteDaGaleria
         }
         $tmp = $this->baixar($base, $e, $erro);
         if ($tmp === null) {
-            return [null, [$erro]];
+            return [null, [(string) $erro]];
         }
         try {
             [$criada, $avisos] = $this->pacote->importar($tmp, $nome !== '' ? $nome : $id);
@@ -152,7 +152,7 @@ final class ClienteDaGaleria
         }
         $tmp = $this->baixar($base, $e, $erro);
         if ($tmp === null) {
-            return [null, [$erro]];
+            return [null, [(string) $erro]];
         }
         $temp = null;
         try {
